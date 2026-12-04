@@ -1,0 +1,7 @@
+data/
+data_processed/
+models/*.joblib
+__pycache__/
+.DS_Store
+*.ipynb_checkpoints
+*.zip
