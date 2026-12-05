@@ -6,7 +6,13 @@ A review lại và bổ sung phần preprocessing (impute/scale/encode) ở Giai
 """
 
 from pathlib import Path
+from typing import Sequence
+
+import numpy as np
 import pandas as pd
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import LabelEncoder, MinMaxScaler
+from sklearn.pipeline import Pipeline
 
 # Thư mục data/ nằm cạnh scripts/ (xay-dung-mo-hinh/data/)
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -85,6 +91,63 @@ def load_dataset(
 def feature_columns(df: pd.DataFrame) -> list[str]:
     """Trả về danh sách 48 cột đặc trưng (loại Label, Attack)."""
     return [c for c in df.columns if c not in (LABEL_COL, ATTACK_COL)]
+
+
+def make_preprocessor() -> Pipeline:
+    """Tạo pipeline impute median rồi Min-Max scale cho các đặc trưng.
+
+    Chỉ fit trên tập train; dùng cùng đối tượng đã fit để transform val/test.
+    Giá trị +/-inf được xem như missing trước khi impute. Cột toàn missing
+    lúc fit được giữ lại và impute thành 0 (median không xác định).
+    """
+    return Pipeline([
+        ("imputer", SimpleImputer(strategy="median", keep_empty_features=True)),
+        ("scaler", MinMaxScaler()),
+    ])
+
+
+def prepare_features(
+    df: pd.DataFrame,
+    *,
+    preprocessor: Pipeline | None = None,
+    fit: bool = False,
+    columns: Sequence[str] | None = None,
+) -> tuple[pd.DataFrame, Pipeline]:
+    """Tiền xử lý feature; trả DataFrame đã scale và pipeline đã dùng.
+
+    Truyền ``fit=True`` chỉ với train. Với val/test, truyền pipeline train
+    đã fit và để ``fit=False`` nhằm tránh rò rỉ thống kê giữa các tập.
+    """
+    cols = list(columns) if columns is not None else feature_columns(df)
+    if not cols:
+        raise ValueError("Không tìm thấy cột đặc trưng để tiền xử lý.")
+    missing = [col for col in cols if col not in df.columns]
+    if missing:
+        raise ValueError(f"Thiếu cột đặc trưng: {missing}")
+    x = df.loc[:, cols].replace([np.inf, -np.inf], np.nan)
+    if not all(pd.api.types.is_numeric_dtype(dtype) for dtype in x.dtypes):
+        raise TypeError("Tất cả cột đặc trưng phải có kiểu numeric.")
+    if preprocessor is None:
+        if not fit:
+            raise ValueError("Cần preprocessor đã fit hoặc đặt fit=True.")
+        preprocessor = make_preprocessor()
+    values = preprocessor.fit_transform(x) if fit else preprocessor.transform(x)
+    return pd.DataFrame(values, columns=cols, index=df.index), preprocessor
+
+
+def fit_attack_encoder(labels: pd.Series) -> LabelEncoder:
+    """Fit LabelEncoder trên nhãn Attack của train."""
+    if labels.isna().any():
+        raise ValueError("Nhãn Attack chứa giá trị thiếu.")
+    return LabelEncoder().fit(labels.astype(str))
+
+
+def encode_attack_labels(labels: pd.Series, encoder: LabelEncoder) -> pd.Series:
+    """Mã hóa nhãn Attack bằng encoder đã fit trên train."""
+    if labels.isna().any():
+        raise ValueError("Nhãn Attack chứa giá trị thiếu.")
+    encoded = encoder.transform(labels.astype(str))
+    return pd.Series(encoded, index=labels.index, name=labels.name, dtype="int32")
 
 
 def basic_quality_report(df: pd.DataFrame) -> pd.DataFrame:
