@@ -1,0 +1,11 @@
+Attack,actual_sample
+Analysis,1226
+Backdoor,2007
+Benign,747890
+DoS,2759
+Exploits,20522
+Fuzzers,13683
+Generic,3918
+Reconnaissance,6002
+Shellcode,2316
+Worms,146

@@ -1,0 +1,11 @@
+Attack,count_full,target_sample,keep_ratio_pct
+Analysis,1226,1226,100.0
+Backdoor,3885,1970,50.71
+Benign,1474441,747478,50.7
+DoS,5384,2729,50.69
+Exploits,40540,20552,50.7
+Fuzzers,26987,13681,50.69
+Generic,7612,3859,50.7
+Reconnaissance,11920,6043,50.7
+Shellcode,2316,2316,100.0
+Worms,146,146,100.0
