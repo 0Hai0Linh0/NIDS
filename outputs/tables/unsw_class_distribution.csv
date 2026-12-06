@@ -1,0 +1,11 @@
+Attack,count
+Benign,1474441
+Exploits,40540
+Fuzzers,26987
+Reconnaissance,11920
+Generic,7612
+DoS,5384
+Backdoor,3885
+Shellcode,2316
+Analysis,1226
+Worms,146
