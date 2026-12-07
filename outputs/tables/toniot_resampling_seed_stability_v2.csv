@@ -1,0 +1,7 @@
+,acc,acc,macro_F1,macro_F1,F1_Backdoor,F1_Backdoor,F1_mitm,F1_mitm,F1_ransomware,F1_ransomware
+,mean,std,mean,std,mean,std,mean,std,mean,std
+cau_hinh,,,,,,,,,,
+goc,0.9216,0.0003,0.8763,0.0019,1.0,0.0,0.8477,0.0,0.9695,0.0017
+smote_only,0.9219,0.0002,0.8756,0.0007,1.0,0.0,0.8344,0.0,0.969,0.0024
+tomek+smote,0.9214,0.0,0.8727,0.0005,1.0,0.0,0.8278,0.0021,0.9709,0.0016
+tomek_only,0.9216,0.0,0.8731,0.001,1.0,0.0,0.8321,0.0122,0.9697,0.0049
