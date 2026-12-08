@@ -1,0 +1,2 @@
+model,features,accuracy,macro_f1
+LightGBM baseline,20,0.9756725243607896,0.5228398947753147

@@ -1,0 +1,2 @@
+model,features,accuracy_mean,accuracy_std,macro_f1_mean,macro_f1_std,macro_precision_mean,macro_precision_std,macro_recall_mean,macro_recall_std
+LightGBM baseline,20,0.9687736488986293,0.0030077898372000435,0.47415165737635323,0.029060169232860627,0.48788753310456834,0.03957762142648652,0.4948246883592722,0.020246154888254795
