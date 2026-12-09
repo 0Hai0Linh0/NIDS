@@ -1,0 +1,42 @@
+{
+  "features": [
+    "MIN_IP_PKT_LEN",
+    "MIN_TTL",
+    "MAX_TTL",
+    "SERVER_TCP_FLAGS",
+    "SHORTEST_FLOW_PKT",
+    "TCP_FLAGS",
+    "CLIENT_TCP_FLAGS",
+    "DST_TO_SRC_AVG_THROUGHPUT",
+    "OUT_BYTES",
+    "L4_DST_PORT",
+    "RETRANSMITTED_OUT_BYTES",
+    "L7_PROTO",
+    "NUM_PKTS_UP_TO_128_BYTES",
+    "LONGEST_FLOW_PKT",
+    "SRC_TO_DST_SECOND_BYTES",
+    "IN_BYTES",
+    "RETRANSMITTED_OUT_PKTS",
+    "MAX_IP_PKT_LEN",
+    "RETRANSMITTED_IN_BYTES",
+    "ICMP_IPV4_TYPE"
+  ],
+  "params": {
+    "objective": "multiclass",
+    "subsample_freq": 1,
+    "random_state": 42,
+    "n_jobs": -1,
+    "verbose": -1,
+    "n_estimators": 350,
+    "learning_rate": 0.025273272174581522,
+    "num_leaves": 65,
+    "max_depth": 11,
+    "min_child_samples": 90,
+    "subsample": 0.8772297563600296,
+    "colsample_bytree": 0.915708202166527,
+    "reg_alpha": 0.01589285102399208,
+    "reg_lambda": 0.022333686685609568,
+    "class_weight": null
+  },
+  "cv_macro_f1_tuning_set": 0.6552446337432355
+}

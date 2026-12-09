@@ -1,0 +1,2 @@
+﻿"TP (tấn công, phát hiện)","FN (tấn công, bị lọt)",FP (báo động giả),"TN (bình thường, đúng)",accuracy,precision,recall,f1,ty_le_bao_dong_gia
+7885,2,2,112181,0.9999666860997751,0.99974641815646,0.99974641815646,0.99974641815646,1.782801315707371e-05

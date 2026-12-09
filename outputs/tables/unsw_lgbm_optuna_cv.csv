@@ -1,0 +1,2 @@
+model,features,accuracy_mean,accuracy_std,macro_f1_mean,macro_f1_std,macro_precision_mean,macro_precision_std,macro_recall_mean,macro_recall_std
+LightGBM + Optuna,20,0.981419810893143,9.524531212244731e-05,0.6334645206495614,0.008024641495745293,0.7049580075096868,0.016269655323056492,0.629990068057643,0.013041403342246445

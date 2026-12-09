@@ -1,0 +1,10 @@
+﻿,so_mau,bi_lot_thanh_Benign,ty_le_phat_hien_%
+Analysis,184,0,100.0
+Backdoor,301,0,100.0
+DoS,414,1,99.76
+Exploits,3078,1,99.97
+Fuzzers,2052,0,100.0
+Generic,588,0,100.0
+Reconnaissance,900,0,100.0
+Shellcode,348,0,100.0
+Worms,22,0,100.0
