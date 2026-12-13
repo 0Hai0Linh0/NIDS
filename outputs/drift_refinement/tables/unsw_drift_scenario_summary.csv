@@ -1,0 +1,3 @@
+scenario,batches,ks_alerts,shap_alerts,review_alerts,mean_accuracy,mean_batch_macro_f1
+original,6,0,1,1,0.9824166666666666,0.6096703922329688
+synthetic_shift,6,6,6,6,0.802,0.335330353882189

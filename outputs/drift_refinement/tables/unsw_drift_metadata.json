@@ -1,0 +1,56 @@
+{
+  "experiment": "09b expanded calibration; exploratory refinement after inspecting 09; not independent confirmation",
+  "seed": 42,
+  "reference_n": 2000,
+  "batch_n": 2000,
+  "shap_n": 1000,
+  "calibration_batches": 30,
+  "validation_batches": 6,
+  "alpha_holm_per_batch": 0.05,
+  "ks_min_effect": 0.1,
+  "shap_threshold": 0.20497877645889423,
+  "variance_floor": 0.000858306653373997,
+  "shift": 0.15,
+  "shift_features": [
+    "MIN_TTL",
+    "MAX_TTL",
+    "MIN_IP_PKT_LEN"
+  ],
+  "features": [
+    "MIN_IP_PKT_LEN",
+    "MIN_TTL",
+    "MAX_TTL",
+    "SERVER_TCP_FLAGS",
+    "SHORTEST_FLOW_PKT",
+    "TCP_FLAGS",
+    "CLIENT_TCP_FLAGS",
+    "DST_TO_SRC_AVG_THROUGHPUT",
+    "OUT_BYTES",
+    "L4_DST_PORT",
+    "RETRANSMITTED_OUT_BYTES",
+    "L7_PROTO",
+    "NUM_PKTS_UP_TO_128_BYTES",
+    "LONGEST_FLOW_PKT",
+    "SRC_TO_DST_SECOND_BYTES",
+    "IN_BYTES",
+    "RETRANSMITTED_OUT_PKTS",
+    "MAX_IP_PKT_LEN",
+    "RETRANSMITTED_IN_BYTES",
+    "ICMP_IPV4_TYPE"
+  ],
+  "python": "3.13.12",
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "shap": "0.54.1"
+  },
+  "sha256": {
+    "models/unsw_lgbm_optuna.joblib": "ce5f6e2b7b11103735b445ef9be826fc7e97d0554d93f6e86681a17a217fe9e1",
+    "models/unsw_lgbm_best_params.json": "fa0fe9d96059fce7c58fc2b7a5e835375c51fd044c5ae2715c12d5ed7665a62b",
+    "data_processed/unsw_train.parquet": "eecf7be05f61f14bd13aa38f4251051a5fec8e090d7f67d25735c96a9d9b1ae5",
+    "data_processed/unsw_val.parquet": "d1a0e06f7b9c4138e5cb8bab38897a3e67e68ea2b6ca1bf998b643474d671bd7"
+  }
+}

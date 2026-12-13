@@ -1,0 +1,35 @@
+{
+  "seed": 2027,
+  "batches": 6,
+  "batch_n": 2000,
+  "shap_n": 1000,
+  "shifts": [
+    0.0,
+    0.01,
+    0.03,
+    0.05
+  ],
+  "shift_features": [
+    "MIN_TTL",
+    "MAX_TTL",
+    "MIN_IP_PKT_LEN"
+  ],
+  "shap_threshold": 0.20497877645889423,
+  "alpha_holm_per_batch": 0.05,
+  "ks_min_effect": 0.1,
+  "note": "New validation rows relative to 09/09b monitoring batches; same validation split previously used for model evaluation. Synthetic feature shifts, not temporal drift.",
+  "artifact_sha256": {
+    "models/unsw_lgbm_optuna.joblib": "ce5f6e2b7b11103735b445ef9be826fc7e97d0554d93f6e86681a17a217fe9e1",
+    "models/unsw_lgbm_best_params.json": "fa0fe9d96059fce7c58fc2b7a5e835375c51fd044c5ae2715c12d5ed7665a62b",
+    "data_processed/unsw_train.parquet": "eecf7be05f61f14bd13aa38f4251051a5fec8e090d7f67d25735c96a9d9b1ae5",
+    "data_processed/unsw_val.parquet": "d1a0e06f7b9c4138e5cb8bab38897a3e67e68ea2b6ca1bf998b643474d671bd7"
+  },
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "shap": "0.54.1"
+  }
+}
