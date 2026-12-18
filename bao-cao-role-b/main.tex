@@ -1,0 +1,1177 @@
+% !TeX program = xelatex
+% Bố cục chuyển thể từ Graduation Thesis Template (ENG VER), CC BY 4.0.
+% Biên dịch hai lần bằng XeLaTeX. Hình trong figures/ được sinh từ các CSV kết quả bằng make_assets.py;
+% các bảng số liệu đã được nhúng sẵn trong tệp này từ cùng các CSV.
+\documentclass[twoside]{article}
+\usepackage[fontsize=13pt]{scrextend}
+\usepackage[a4paper,inner=3cm,outer=2cm,top=2cm,bottom=2.5cm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
+  \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\setmainfont{Latin Modern Roman}}}
+\usepackage{amsmath,unicode-math,booktabs,caption,indentfirst,tikz,graphicx,array,multirow,float}
+\IfFontExistsTF{TeX Gyre Termes Math}{\setmathfont{TeX Gyre Termes Math}}{\setmathfont{latinmodern-math.otf}}
+\usepackage[unicode,hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{longtable}
+\renewcommand{\baselinestretch}{1.2}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\captionsetup{labelfont=bf,labelsep=space}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listtablename}{DANH MỤC BẢNG}
+\renewcommand{\listfigurename}{DANH MỤC HÌNH}
+\renewcommand{\refname}{TÀI LIỆU THAM KHẢO}
+\numberwithin{table}{section}
+\numberwithin{figure}{section}
+\numberwithin{equation}{section}
+\graphicspath{{figures/}}
+
+% Điền thông tin bìa (tên nhóm, thành viên, lớp, giảng viên) trước khi nộp.
+\newcommand{\School}{[Tên trường]}
+\newcommand{\Faculty}{[Tên khoa hoặc viện]}
+\newcommand{\TeamName}{[Tên nhóm]}
+\newcommand{\MemberOne}{[Họ và tên, mã sinh viên thành viên 1]}
+\newcommand{\MemberTwo}{[Họ và tên, mã sinh viên thành viên 2]}
+\newcommand{\Course}{[Tên học phần và mã lớp]}
+\newcommand{\Supervisor}{[Tên giảng viên]}
+\newcommand{\SubmissionDate}{[Địa điểm, tháng và năm]}
+\newcommand{\reportchapter}[1]{%
+  \clearpage\refstepcounter{section}%
+  \addcontentsline{toc}{section}{\protect\numberline{\thesection}#1}%
+  \begin{center}\bfseries\fontsize{16pt}{19.2pt}\selectfont
+  CHƯƠNG \thesection.\ \MakeUppercase{#1}
+  \end{center}\vspace{16pt}}
+\newcommand{\repo}{https://github.com/0Hai0Linh0/NIDS/blob/753dfaf755464f104b22bcd4d5f1fac87245c5f9}
+\newcommand{\feat}[1]{{\renewcommand{\_}{\textunderscore\allowbreak}\texttt{#1}}}
+\newcommand{\tablenote}[1]{\par\smallskip\footnotesize #1\par}
+
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=.9pt] ([xshift=1.6cm,yshift=-1.6cm]current page.north west)
+      rectangle ([xshift=-1.6cm,yshift=1.6cm]current page.south east);
+\end{tikzpicture}
+\begin{center}
+{\bfseries\School\par\Faculty\par}
+\vspace{3cm}
+{\Large\bfseries BÁO CÁO TỔNG KẾT CUỐI KỲ\par}
+\vspace{.8cm}
+{\LARGE\bfseries REPP-NIDS: HỆ THỐNG PHÁT HIỆN XÂM NHẬP MẠNG BỀN VỮNG, CÓ GIẢI THÍCH VÀ BẢO VỆ RIÊNG TƯ\par}
+\vspace{.45cm}
+{\large Dữ liệu, mô hình, giải thích, độ bền, riêng tư vi phân và giám sát trôi dữ liệu\par}
+\vspace{2cm}
+\begin{tabular}{@{}ll@{}}
+Nhóm thực hiện & \TeamName \\
+Thành viên & \MemberOne \\
+ & \MemberTwo \\
+Học phần và lớp & \Course \\
+Giảng viên hướng dẫn & \Supervisor
+\end{tabular}
+\vfill
+\SubmissionDate
+\end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoffigures
+\vspace{16pt}
+\listoftables
+
+
+
+\section*{TÓM TẮT}
+\addcontentsline{toc}{section}{Tóm tắt}
+Báo cáo trình bày toàn bộ dự án REPP-NIDS, một đường ống phát hiện xâm nhập mạng đa lớp dựa trên LightGBM, Optuna và SHAP, được bổ sung các lớp đánh giá về độ bền, riêng tư vi phân và giám sát trôi dữ liệu. Dữ liệu là ba bộ NetFlow v3 (UNSW-NB15, BoT-IoT, ToN-IoT) với cùng 48 đặc trưng; UNSW-NB15 là miền nguồn để huấn luyện, hai bộ còn lại là miền đích. Về mô hình, chọn 20 đặc trưng bằng Random Forest và TreeSHAP cho Macro-F1 kiểm định chéo 0,6491 trên UNSW-NB15 và 0,9206 trên BoT-IoT; LightGBM tinh chỉnh bằng Optuna nâng Macro-F1 trên UNSW validation từ 0,5228 (baseline) lên 0,6554, nhưng các lớp hiếm Backdoor và DoS vẫn chỉ đạt Recall khoảng 11\% và 24\%. Cân bằng lớp bằng Tomek Links và SMOTE trên ToN-IoT không cải thiện kết quả. SHAP cho thấy mô hình dựa chủ yếu vào TTL và độ dài gói tối thiểu; một lớp cảnh báo Logistic Regression năm đặc trưng đạt $F_1$ 0,997 nhưng không bắt thêm tấn công so với LightGBM. Về độ bền, nhiễu tối đa 1\% khoảng giá trị trên năm đặc trưng quan trọng nhất làm Macro-F1 giảm từ 0,6497 xuống 0,1647, và khi đánh giá nhị phân trên miền khác ở ngưỡng 0,5, Recall lớp Attack giảm từ 100,00\% (UNSW test) xuống 18,37\% (BoT-IoT) và 54,15\% (ToN-IoT). Với riêng tư vi phân áp dụng cho bước huấn luyện của Logistic Regression năm đặc trưng, dự đoán không đổi khi $\varepsilon\ge0{,}5$ và Recall giảm từ 99,95\% xuống 98,90\% ở $\varepsilon=0{,}1$. Về giám sát trôi dữ liệu, kiểm định Kolmogorov--Smirnov phát hiện đủ các batch bị dịch chuyển tổng hợp, còn phương sai SHAP bỏ sót nhiều batch đã suy giảm hiệu năng. Các kết quả đều thu được với một hạt giống và trên dữ liệu mô phỏng; hạn chế và việc cần làm tiếp được nêu ở Chương~\ref{ch:concl}.
+
+
+
+\clearpage
+\section*{DANH MỤC TỪ VIẾT TẮT}
+\addcontentsline{toc}{section}{Danh mục từ viết tắt}
+\begin{tabular}{@{}p{3.2cm}p{11cm}@{}}
+AP, PR-AUC & Average Precision, diện tích dưới đường Precision--Recall \\
+CV & Cross-validation, kiểm định chéo \\
+DP & Differential Privacy, riêng tư vi phân \\
+EDA & Exploratory Data Analysis, phân tích khám phá dữ liệu \\
+FN, FP, TN, TP & Số mẫu âm tính giả, dương tính giả, âm tính đúng, dương tính đúng \\
+FPR, FNR & Tỷ lệ dương tính giả, tỷ lệ âm tính giả \\
+IAT & Inter-arrival time, khoảng cách thời gian giữa các gói \\
+KS & Kolmogorov--Smirnov, kiểm định so sánh hai phân phối \\
+LR & Logistic Regression \\
+NIDS & Network Intrusion Detection System, hệ thống phát hiện xâm nhập mạng \\
+RF & Random Forest \\
+SD & Standard deviation, độ lệch chuẩn \\
+SHAP & SHapley Additive exPlanations \\
+SMOTE & Synthetic Minority Over-sampling Technique \\
+TTL & Time to live, trường thời gian sống của gói IP \\
+$\varepsilon$ & Biên độ nhiễu trên đặc trưng đã chuẩn hóa về $[0,1]$ (Chương~\ref{ch:robust}) hoặc ngân sách riêng tư (Chương~\ref{ch:dp}) \\
+\end{tabular}
+
+\clearpage
+\pagenumbering{arabic}
+
+
+
+\reportchapter{Mở đầu}\label{ch:intro}
+\subsection{Bối cảnh và mục tiêu}
+Hệ thống phát hiện xâm nhập mạng (NIDS) dựa trên học máy thường được báo cáo với độ chính xác rất cao trên chính bộ dữ liệu dùng để huấn luyện, nhưng ít khi được hỏi ba câu hỏi thực tế: mô hình có còn đúng khi đầu vào bị nhiễu hoặc đến từ một môi trường khác không, người vận hành có hiểu vì sao một kết nối bị cảnh báo không, và việc huấn luyện có làm lộ dữ liệu của từng kết nối không. Dự án REPP-NIDS trả lời các câu hỏi này theo hướng của bài báo REPP \cite{repp} (\emph{Robust, Explainable, Privacy-Preserving}): xây một bộ phân loại đa lớp dựa trên LightGBM \cite{lgbm}, tinh chỉnh bằng Optuna \cite{optuna}, giải thích bằng SHAP \cite{shap,treeshap}, rồi đo độ bền, thêm riêng tư vi phân \cite{dwork} và giám sát trôi dữ liệu.
+
+Báo cáo này trình bày toàn bộ quá trình của nhóm, từ dữ liệu đến giám sát, theo thứ tự của đường ống ở Hình~\ref{fig:pipeline}. Mỗi kết luận gắn với một notebook và một bảng kết quả trong kho mã của dự án.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum height=1.05cm,text width=2.55cm,inner sep=3pt},
+  tier/.style={box,fill=black!6},
+  side/.style={box,dashed},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+  \node[tier] (d) {Dữ liệu NetFlow v3\\{\scriptsize notebook 01, 02}};
+  \node[tier,right=.45cm of d] (f) {Chọn đặc trưng, cân bằng lớp\\{\scriptsize 03, 03b, 03c}};
+  \node[tier,right=.45cm of f] (m) {LightGBM + Optuna\\{\scriptsize 04, 04b}};
+  \node[tier,below=.9cm of m] (x) {Giải thích SHAP\\{\scriptsize 05}};
+  \node[tier,left=.45cm of x] (a) {Cảnh báo bằng Logistic Regression\\{\scriptsize 07}};
+  \node[side,left=.45cm of a] (r) {Độ bền: nhiễu và chuyển miền\\{\scriptsize 06, 10}};
+  \node[side,below=.9cm of a] (p) {Riêng tư vi phân\\{\scriptsize 08}};
+  \node[side,below=.9cm of x] (g) {Giám sát trôi dữ liệu\\{\scriptsize 09, 09b}};
+  \draw[arr] (d)--(f); \draw[arr] (f)--(m); \draw[arr] (m)--(x); \draw[arr] (x)--(a);
+  \draw[arr,dashed] (m.south east) to[bend left=18] (g.east);
+  \draw[arr,dashed] (m.south west) to[bend right=8] (r.north);
+  \draw[arr,dashed] (a)--(p);
+\end{tikzpicture}
+\caption{Đường ống REPP-NIDS và các notebook tương ứng (khung liền là thành phần chính, khung nét đứt là các lớp đánh giá bổ sung)}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Phạm vi và nguồn kết quả}
+Báo cáo bao quát mọi notebook của dự án: phân tích khám phá (01), lấy mẫu và tiền xử lý (02), chọn đặc trưng (03, 03c), cân bằng lớp (03b), mô hình (04, 04b), giải thích SHAP (05), độ bền với nhiễu (06), lớp cảnh báo (07), riêng tư vi phân (08), giám sát trôi dữ liệu (09, 09b) và đánh giá chéo (10). Số liệu lấy từ commit 753dfaf của kho mã \cite{nbrepo}; notebook 08 và các tệp kết quả DP ở commit này trùng byte với commit da5e98f mà nhóm đã chốt cho phần DP. Dữ liệu thô, dữ liệu đã xử lý và các tệp \feat{.joblib} của mô hình không nằm trên kho mã (bị loại bằng \feat{.gitignore}); báo cáo chỉ dùng số liệu có trong các tệp CSV, JSON và notebook đã lưu, và nêu rõ khi một con số là đại lượng suy ra.
+
+Có hai điểm về mô hình cần nêu ngay từ đầu vì chúng ảnh hưởng đến cách đọc các chương sau. Thứ nhất, dự án có hai tệp mô hình LightGBM đã tinh chỉnh với cùng 20 đặc trưng nhưng khác siêu tham số: mô hình cục bộ của notebook 04b dùng ở các notebook 05, 07, 09 và 09b, còn tệp \feat{unsw\_lgbm\_optuna\_phong.joblib} dùng ở notebook 06 và 10 (mục~\ref{sec:artifacts}). Thứ hai, notebook 07 có chạy một lần trên tập test, nhưng tệp kết quả test chỉ có trên máy và không nằm trong commit; vì vậy báo cáo dùng số liệu validation cho lớp cảnh báo.
+
+\subsection{Quy ước và chỉ số}
+Nhãn đa lớp \feat{Attack} có Benign và các nhóm tấn công; nhãn nhị phân \feat{Label} có 0 là Benign và 1 là Attack. Với một lớp, Precision $=\mathrm{TP}/(\mathrm{TP}+\mathrm{FP})$, Recall $=\mathrm{TP}/(\mathrm{TP}+\mathrm{FN})$ và $F_1$ là trung bình điều hòa của hai đại lượng này. Macro-F1 là trung bình cộng của $F_1$ các lớp, mỗi lớp có trọng số bằng nhau, nên nhạy với lớp hiếm; Accuracy thì bị lớp Benign chi phối vì lớp này chiếm tới 93\% số mẫu trong tập UNSW. Average Precision (AP, hay PR-AUC) đo chất lượng xếp hạng điểm dự đoán, không phụ thuộc ngưỡng; một bộ xếp hạng ngẫu nhiên có AP xấp xỉ tỷ lệ lớp dương. Các số thập phân trong báo cáo dùng dấu phẩy, số nguyên lớn dùng dấu chấm ngăn cách hàng nghìn. Độ lệch chuẩn (SD) trong ngoặc là độ lệch chuẩn giữa các fold hoặc giữa các hạt giống.
+
+\subsection{Cấu trúc báo cáo}
+Chương~\ref{ch:data} mô tả dữ liệu, lấy mẫu và tiền xử lý. Chương~\ref{ch:select} trình bày chọn đặc trưng và cân bằng lớp. Chương~\ref{ch:model} trình bày mô hình LightGBM. Chương~\ref{ch:xai} trình bày giải thích SHAP và lớp cảnh báo. Chương~\ref{ch:robust} trình bày độ bền trước nhiễu và trước chuyển miền. Chương~\ref{ch:dp} trình bày thí nghiệm riêng tư vi phân. Chương~\ref{ch:drift} trình bày giám sát trôi dữ liệu. Chương~\ref{ch:concl} tổng hợp kết luận, hạn chế và việc cần làm tiếp. Phụ lục~A liệt kê cách tái lập kết quả.
+
+
+\reportchapter{Dữ liệu}\label{ch:data}
+\subsection{Ba bộ dữ liệu NetFlow v3}
+Dự án dùng ba bộ dữ liệu thuộc họ NF-UQ-NIDS ở định dạng NetFlow phiên bản 3 \cite{uq,sarhan}. Cả ba có cùng lược đồ gồm 48 đặc trưng số mô tả luồng mạng (số byte và gói tin, thời gian luồng, cờ TCP, độ dài gói, thông lượng, khoảng cách giữa các gói), nhãn nhị phân \feat{Label} và nhãn đa lớp \feat{Attack}. Dữ liệu không chứa địa chỉ IP hay MAC. UNSW-NB15 là miền nguồn dùng để huấn luyện và tinh chỉnh mô hình; BoT-IoT dùng để chọn đặc trưng độc lập (03c); BoT-IoT và ToN-IoT là miền đích của đánh giá chéo (10), và ToN-IoT còn dùng để thử cân bằng lớp (03b).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Quy mô và vai trò của ba bộ dữ liệu gốc}
+\label{tab:data}
+\begin{tabular}{@{}lrrrp{4.6cm}@{}}
+\toprule
+Bộ dữ liệu & Số dòng & Số lớp & Tỷ lệ Attack & Vai trò \\
+\midrule
+UNSW-NB15 & 1.574.457 & 10 & 6,35\% & Miền nguồn: huấn luyện, validation, test \\
+BoT-IoT & 1.568.212 & 5 & 98,31\% & Chọn đặc trưng (03c), miền đích (10) \\
+ToN-IoT (đã khử trùng) & 7.508.008 & 10 & 61,48\% & Cân bằng lớp (03b), miền đích (10) \\
+\bottomrule
+\end{tabular}
+\tablenote{Tỷ lệ Attack tính theo nhãn nhị phân. Số lớp tính cả Benign. ToN-IoT dùng tệp \feat{dedup.parquet} đã khử trùng lặp.}
+\end{table}
+
+Ba bộ có cấu trúc nhãn rất khác nhau, và đây là điều kiện đầu tiên để hiểu kết quả chuyển miền ở Chương~\ref{ch:robust}. UNSW-NB15 chủ yếu là lưu lượng bình thường, còn BoT-IoT gần như toàn bộ là tấn công (98,31\%), tập trung ở ba nhóm Reconnaissance, DoS và DDoS. ToN-IoT ở giữa hai cực này.
+
+\subsection{Phân bố lớp}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{class_distribution.pdf}
+\caption{Số luồng theo lớp ở UNSW-NB15 và BoT-IoT (thang logarit)}
+\label{fig:classdist}
+\end{figure}
+
+Hình~\ref{fig:classdist} dùng thang logarit vì chênh lệch giữa các lớp rất lớn. Ở UNSW-NB15, lớp Benign có 1.474.441 luồng (93,65\%), trong khi Worms chỉ có 146 luồng và Analysis có 1.226 luồng. Ở BoT-IoT, lớp Theft chỉ có 448 luồng (khoảng 0,03\%), nhỏ hơn lớp lớn nhất (Reconnaissance, 899.045 luồng) hơn hai nghìn lần. Mất cân bằng lớp mạnh như vậy giải thích vì sao các chỉ số cần đọc theo từng lớp: Accuracy toàn cục gần như chỉ phản ánh lớp lớn.
+
+
+\subsection{Chất lượng dữ liệu và tương quan đặc trưng}
+Notebook 01 \cite{nb01} khảo sát chất lượng trên mẫu của từng bộ: 20\% dữ liệu với UNSW-NB15 (314.891 dòng) và BoT-IoT (313.642 dòng), và 300.000 dòng với ToN-IoT vì tệp này rất lớn. Không có giá trị vô hạn ở cả ba bộ. Giá trị thiếu chỉ xuất hiện ở hai cột \feat{SRC\_TO\_DST\_SECOND\_BYTES} và \feat{DST\_TO\_SRC\_SECOND\_BYTES}: 3,56\% ở UNSW-NB15 (22.396 ô thiếu) và 5,84\% ở BoT-IoT (36.662 ô thiếu); ToN-IoT không thiếu giá trị. Miền giá trị của các đặc trưng chênh nhau nhiều bậc (ví dụ \feat{IN\_BYTES} ở BoT-IoT đạt tới khoảng $1{,}1\times 10^{8}$ còn \feat{TCP\_FLAGS} chỉ tới 214), nên việc co giãn đặc trưng là cần thiết trước khi so sánh độ nhiễu giữa các đặc trưng.
+
+Về tương quan, số cặp đặc trưng có $|r|>0{,}9$ là 20 ở UNSW-NB15, 16 ở BoT-IoT và 9 ở ToN-IoT. Năm cặp xuất hiện ở cả ba bộ (Bảng~\ref{tab:corr}), trong đó có hai cặp tương quan gần hoàn hảo: \feat{LONGEST\_FLOW\_PKT} với \feat{MAX\_IP\_PKT\_LEN}, và \feat{ICMP\_TYPE} với \feat{ICMP\_IPV4\_TYPE}. Cặp \feat{MIN\_TTL} và \feat{MAX\_TTL} cũng có $r\approx1$. Hệ quả cho các chương sau là điểm quan trọng của hai đặc trưng gần như trùng nhau có thể bị chia sẻ giữa chúng, nên thứ hạng SHAP của từng đặc trưng riêng lẻ cần đọc thận trọng (mục~\ref{sec:shapglobal}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Các cặp đặc trưng có $|r|>0{,}9$ ở cả ba bộ dữ liệu (hệ số tương quan Pearson)}
+\label{tab:corr}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Cặp đặc trưng & UNSW-NB15 & BoT-IoT & ToN-IoT \\
+\midrule
+\feat{LONGEST\_FLOW\_PKT} -- \feat{MAX\_IP\_PKT\_LEN} & 1,000 & 1,000 & 1,000 \\
+\feat{ICMP\_IPV4\_TYPE} -- \feat{ICMP\_TYPE} & 1,000 & 1,000 & 1,000 \\
+\feat{MAX\_TTL} -- \feat{MIN\_TTL} & 1,000 & 1,000 & 0,999 \\
+\feat{DURATION\_IN} -- \feat{FLOW\_DURATION\_MILLISECONDS} & 0,998 & 0,992 & 0,995 \\
+\feat{SERVER\_TCP\_FLAGS} -- \feat{TCP\_FLAGS} & 0,982 & 0,976 & 0,910 \\
+\bottomrule
+\end{tabular}
+\tablenote{Tính trên các mẫu của notebook 01 (xem trên). Hệ số làm tròn đến ba chữ số nên nhiều cặp hiển thị là 1,000.}
+\end{table}
+
+\subsection{Lấy mẫu phân tầng thích nghi cho UNSW-NB15}
+Để huấn luyện trong giới hạn bộ nhớ, UNSW-NB15 được lấy mẫu xuống mục tiêu 800.000 dòng bằng lấy mẫu phân tầng thích nghi theo ý tưởng của bài báo REPP \cite{repp} (notebook 02 \cite{nb02}): các lớp có không quá 3.000 dòng được giữ nguyên, phần ngân sách còn lại chia theo tỷ lệ cho các lớp lớn. Mỗi dòng được giữ với xác suất bằng số dòng mục tiêu chia số dòng ban đầu của lớp, nên số dòng thực tế lệch nhẹ so với mục tiêu.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Kết quả lấy mẫu phân tầng thích nghi trên UNSW-NB15}
+\label{tab:sampling}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Lớp & Số dòng gốc & Số dòng giữ lại & Tỷ lệ giữ (\%) \\
+\midrule
+Benign & 1.474.441 & 747.890 & 50,72 \\
+Exploits & 40.540 & 20.522 & 50,62 \\
+Fuzzers & 26.987 & 13.683 & 50,70 \\
+Reconnaissance & 11.920 & 6.002 & 50,35 \\
+Generic & 7.612 & 3.918 & 51,47 \\
+DoS & 5.384 & 2.759 & 51,24 \\
+Backdoor & 3.885 & 2.007 & 51,66 \\
+Shellcode & 2.316 & 2.316 & 100,00 \\
+Analysis & 1.226 & 1.226 & 100,00 \\
+Worms & 146 & 146 & 100,00 \\
+\midrule
+Tổng & 1.574.457 & 800.469 & 50,84 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ba lớp hiếm (Shellcode, Analysis, Worms) được giữ nguyên 100\%, các lớp còn lại giữ khoảng một nửa. Sau lấy mẫu, tỷ lệ Attack tăng từ 6,35\% lên 6,57\% (52.579 trên 800.469 dòng) vì Benign bị giảm nhiều hơn. Điều này có hệ quả cho cách đọc kết quả: các tập validation và test của UNSW đã phản ánh tỷ lệ lớp sau lấy mẫu, không phải tỷ lệ của dữ liệu gốc.
+
+
+\subsection{Lấy mẫu phân tầng thích nghi cho ToN-IoT}
+ToN-IoT có 7.508.008 dòng nên cũng được lấy mẫu trước khi huấn luyện, bằng cùng cơ chế ở notebook 02 \cite{nb02}: mục tiêu 800.000 dòng, các lớp có không quá 3.000 dòng được giữ nguyên, phần còn lại chia theo tỷ lệ. Kết quả thực tế là 799.448 dòng, chia phân tầng 70/15/15 với hạt giống 42 thành 559.613 / 119.917 / 119.918 dòng. Lấy mẫu này giữ nguyên tỷ lệ giữa các lớp lớn nên không giải quyết mất cân bằng: lớp hiếm vẫn hiếm (Bảng~\ref{tab:tonplan}). Đặc biệt \feat{mitm} chỉ còn khoảng 545 dòng trong toàn bộ mẫu, và notebook ghi chú rằng có thể nâng ngưỡng giữ nguyên lên 5.000 đến 6.000 dòng để bảo toàn lớp này; việc đó chưa được thực hiện.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Kế hoạch lấy mẫu phân tầng thích nghi trên ToN-IoT}
+\label{tab:tonplan}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Lớp & Số dòng gốc & Số dòng mục tiêu & Tỷ lệ giữ (\%) \\
+\midrule
+Benign & 2.892.079 & 307.186 & 10,62 \\
+xss & 2.578.891 & 273.921 & 10,62 \\
+password & 697.236 & 74.058 & 10,62 \\
+ddos & 537.894 & 57.133 & 10,62 \\
+injection & 348.535 & 37.020 & 10,62 \\
+scanning & 226.614 & 24.070 & 10,62 \\
+dos & 198.356 & 21.069 & 10,62 \\
+Backdoor & 20.649 & 2.193 & 10,62 \\
+mitm & 4.928 & 523 & 10,61 \\
+ransomware & 2.826 & 2.826 & 100,00 \\
+\bottomrule
+\end{tabular}
+\tablenote{Số dòng thực tế lệch nhẹ so với mục tiêu vì mỗi dòng được giữ theo xác suất.}
+\end{table}
+
+\subsection{Tiền xử lý và chia tập}
+Đường ống tiền xử lý dùng chung (\feat{scripts/common.py}) chuyển giá trị vô hạn thành giá trị thiếu, điền giá trị thiếu bằng trung vị rồi co giãn Min--Max về $[0,1]$. Các cột toàn thiếu khi fit được giữ lại và điền bằng 0. Bộ điền, bộ co giãn và bộ mã hóa nhãn \feat{Attack} chỉ được fit trên tập huấn luyện, sau đó dùng lại để biến đổi validation, test và cả hai miền đích, nhằm tránh rò rỉ thống kê. Vì bộ co giãn không cắt giá trị, các mẫu ở miền đích có thể có giá trị ngoài $[0,1]$ khi vượt miền giá trị đã thấy ở UNSW-NB15.
+
+UNSW-NB15 sau lấy mẫu được chia phân tầng theo \feat{Attack} với tỷ lệ 70/15/15 và hạt giống 42.
+
+
+\begin{table}[htbp]
+\centering\small
+\caption{Chia tập UNSW-NB15 và ToN-IoT sau lấy mẫu}
+\label{tab:splits}
+\begin{tabular}{@{}lrrp{6.4cm}@{}}
+\toprule
+Tập & UNSW-NB15 & ToN-IoT & Dùng trong \\
+\midrule
+Huấn luyện & 560.328 & 559.613 & Huấn luyện và tinh chỉnh (03, 04, 04b, 03b) \\
+Validation & 120.070 & 119.917 & SHAP (05), cảnh báo (07), DP (08), nhiễu (06), trôi dữ liệu (09, 09b) \\
+Test & 120.071 & 119.918 & Đánh giá nhị phân cùng miền (10, chỉ UNSW) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Với BoT-IoT, notebook 03c không dùng các tập trên mà tự chia phân tầng theo năm lớp thành 20\% để xếp hạng đặc trưng và 80\% để kiểm định chéo (mục~\ref{sec:03c}); trong CV, bộ tiền xử lý được fit lại trên phần huấn luyện của từng fold. Bộ tiền xử lý của ToN-IoT trong 02 cũng được fit riêng trên tập huấn luyện ToN-IoT. Ở đánh giá chéo, notebook 10 đọc toàn bộ 7.508.008 dòng theo lô 100.000 dòng và biến đổi bằng bộ tiền xử lý UNSW, không fit lại.
+
+
+\reportchapter{Chọn đặc trưng và cân bằng lớp}\label{ch:select}
+Chương này gồm ba thí nghiệm bổ sung cho nhau: chọn 20 đặc trưng cho miền nguồn UNSW-NB15 (notebook 03), lặp lại thiết kế đó trên BoT-IoT để xem danh sách có chuyển được giữa các bộ dữ liệu không (03c), và thử cân bằng lớp trên ToN-IoT (03b).
+
+\subsection{Chọn đặc trưng trên UNSW-NB15 bằng Random Forest và SHAP}\label{sec:03}
+Notebook 03 \cite{nb03a} xếp hạng 48 đặc trưng bằng TreeSHAP của một Random Forest \cite{breiman} (100 cây, độ sâu tối đa 16, \feat{min\_samples\_leaf}=2) huấn luyện trên 20\% tập huấn luyện UNSW; 80\% còn lại dùng để kiểm định chéo 5 fold khi so sánh số đặc trưng $K\in\{5,10,15,20\}$, nên việc xếp hạng và việc chấm điểm không dùng chung dữ liệu. Đặc trưng đầu bảng là \feat{MIN\_IP\_PKT\_LEN}, \feat{MIN\_TTL}, \feat{MAX\_TTL}, \feat{SERVER\_TCP\_FLAGS} và \feat{SHORTEST\_FLOW\_PKT}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Chọn số đặc trưng $K$ trên UNSW-NB15 bằng Random Forest, CV 5 fold}
+\label{tab:unswtopk}
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+$K$ & Accuracy & Macro-F1 (SD) & Macro-Precision & Macro-Recall \\
+\midrule
+5 & 0,9463 & 0,2751 (0,0035) & 0,4342 & 0,4233 \\
+10 & 0,9748 & 0,5194 (0,0029) & 0,5116 & 0,6379 \\
+15 & 0,9773 & 0,5918 (0,0105) & 0,5609 & 0,6883 \\
+20 & 0,9788 & 0,6491 (0,0078) & 0,6212 & 0,7086 \\
+\bottomrule
+\end{tabular}
+\tablenote{Trung bình qua 5 fold; SD chỉ cho Macro-F1.}
+\end{table}
+
+Khác với BoT-IoT ở mục sau, Macro-F1 trên UNSW tăng đều theo $K$ và chênh lệch giữa các mức lớn hơn nhiều so với SD: từ $K=15$ lên $K=20$ tăng 0,0573 trong khi SD là 0,0105 và 0,0078. Cấu hình $K=20$ cho Macro-F1 0,6491 (SD 0,0078) và được chọn làm đầu vào của mô hình LightGBM. Vì $K=20$ là mức lớn nhất đã thử nên chưa biết đường cong có bão hòa hay không; chưa thử $K>20$. Cũng cần nhớ rằng đây là kết quả CV trên UNSW, không phải kết quả trên tập test.
+
+\subsection{Chọn đặc trưng trên BoT-IoT và so sánh với UNSW}\label{sec:03c}
+\subsubsection{Thiết kế thí nghiệm}
+Notebook 03c \cite{nb03c} lặp lại thiết kế của mục~\ref{sec:03} trên BoT-IoT và trả lời câu hỏi: nếu chỉ giữ $K\in\{5,10,15,20\}$ đặc trưng quan trọng nhất thì Random Forest trên BoT-IoT còn tốt đến đâu, và danh sách đó giống danh sách của UNSW-NB15 đến mức nào. Thiết kế tách hẳn việc xếp hạng khỏi việc đánh giá để tránh chọn đặc trưng trên chính dữ liệu dùng để chấm điểm:
+\begin{enumerate}
+  \item chia phân tầng theo năm lớp, 20\% làm tập xếp hạng và 80\% làm tập CV (hạt giống 42);
+  \item fit bộ tiền xử lý và một Random Forest (100 cây, độ sâu tối đa 16, \feat{min\_samples\_leaf}=2, \feat{class\_weight}=\feat{balanced\_subsample}) trên tập xếp hạng;
+  \item tính TreeSHAP \cite{shap,treeshap} trên 3.000 mẫu phân tầng của tập xếp hạng, bổ sung mẫu cho lớp nào còn thiếu; điểm của một đặc trưng là trung bình độ lớn tuyệt đối của giá trị SHAP trên mẫu và trên các lớp;
+  \item với từng $K$, giữ $K$ đặc trưng đầu bảng, chạy CV phân tầng 5 fold trên tập CV; ở mỗi fold bộ tiền xử lý và Random Forest được fit lại trên phần huấn luyện của fold.
+\end{enumerate}
+Macro-F1 là chỉ số chính vì lớp Theft chỉ có 448 mẫu; F1 và Recall của Theft được theo dõi riêng.
+
+\subsubsection{Xếp hạng đặc trưng}
+\begin{table}[htbp]
+\centering\small
+\caption{Hai mươi đặc trưng đầu bảng xếp hạng SHAP của BoT-IoT}
+\label{tab:top20}
+\begin{tabular}{@{}rp{6.4cm}rr@{}}
+\toprule
+Hạng & Đặc trưng & Trung bình $|$SHAP$|$ & Hạng ở UNSW \\
+\midrule
+1 & \feat{SRC\_TO\_DST\_AVG\_THROUGHPUT} & 0,0279 & 23$^{*}$ \\
+2 & \feat{DST\_TO\_SRC\_SECOND\_BYTES} & 0,0274 & 22$^{*}$ \\
+3 & \feat{SRC\_TO\_DST\_IAT\_AVG} & 0,0209 & 26$^{*}$ \\
+4 & \feat{FLOW\_DURATION\_MILLISECONDS} & 0,0206 & 36$^{*}$ \\
+5 & \feat{TCP\_WIN\_MAX\_IN} & 0,0184 & 41$^{*}$ \\
+6 & \feat{SRC\_TO\_DST\_IAT\_MIN} & 0,0183 & 47$^{*}$ \\
+7 & \feat{SRC\_TO\_DST\_SECOND\_BYTES} & 0,0167 & 15 \\
+8 & \feat{DURATION\_IN} & 0,0157 & 35$^{*}$ \\
+9 & \feat{L4\_DST\_PORT} & 0,0155 & 10 \\
+10 & \feat{NUM\_PKTS\_128\_TO\_256\_BYTES} & 0,0151 & 30$^{*}$ \\
+11 & \feat{SRC\_TO\_DST\_IAT\_MAX} & 0,0148 & 31$^{*}$ \\
+12 & \feat{MAX\_IP\_PKT\_LEN} & 0,0140 & 18 \\
+13 & \feat{LONGEST\_FLOW\_PKT} & 0,0139 & 14 \\
+14 & \feat{IN\_BYTES} & 0,0136 & 16 \\
+15 & \feat{DST\_TO\_SRC\_AVG\_THROUGHPUT} & 0,0126 & 8 \\
+16 & \feat{TCP\_WIN\_MAX\_OUT} & 0,0113 & 37$^{*}$ \\
+17 & \feat{SERVER\_TCP\_FLAGS} & 0,0103 & 4 \\
+18 & \feat{TCP\_FLAGS} & 0,0089 & 6 \\
+19 & \feat{SRC\_TO\_DST\_IAT\_STDDEV} & 0,0086 & 28$^{*}$ \\
+20 & \feat{CLIENT\_TCP\_FLAGS} & 0,0077 & 7 \\
+\bottomrule
+\end{tabular}
+\tablenote{Cột cuối là thứ hạng của đặc trưng trong bảng xếp hạng SHAP của UNSW-NB15; dấu $^{*}$ nghĩa là hạng nằm ngoài top 20 của UNSW. Chín đặc trưng không có dấu sao là phần giao của hai danh sách top 20.}
+\end{table}
+
+Ba đặc trưng đứng đầu BoT-IoT mô tả thông lượng trung bình từ nguồn đến đích, số byte mỗi giây từ đích về nguồn và khoảng cách thời gian trung bình giữa các gói theo chiều nguồn đến đích. Đây là các đặc trưng về nhịp độ và khối lượng lưu lượng, phù hợp với bản chất của các tấn công làm ngập (DoS, DDoS) và quét (Reconnaissance) chiếm đa số ở BoT-IoT. Trong khi đó, đầu bảng UNSW-NB15 là các đặc trưng về độ dài gói tối thiểu và TTL, nên hai bảng xếp hạng khác nhau rõ rệt ở phần đầu.
+
+\subsubsection{Kết quả kiểm định chéo}
+\begin{table}[htbp]
+\centering\small
+\caption{Chọn số đặc trưng $K$ trên BoT-IoT qua CV phân tầng 5 fold}
+\label{tab:topk}
+\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rccccc@{}}
+\toprule
+$K$ & Accuracy & Macro-F1 & F1 Theft & Recall Theft & Trùng top-$K$ UNSW \\
+\midrule
+5 & 0,9641 (0,0008) & 0,8393 (0,0411) & 0,6275 (0,2116) & 0,8745 (0,0459) & 0/5 \\
+10 & 0,9754 (0,0007) & 0,9170 (0,0032) & 0,9607 (0,0207) & 0,9302 (0,0393) & 1/10 \\
+15 & 0,9752 (0,0007) & 0,9179 (0,0038) & 0,9728 (0,0175) & 0,9526 (0,0287) & 4/15 \\
+20 & 0,9771 (0,0006) & 0,9206 (0,0030) & 0,9688 (0,0149) & 0,9554 (0,0227) & 9/20 \\
+\bottomrule
+\end{tabular}
+\tablenote{Trung bình (độ lệch chuẩn) qua 5 fold. Độ trùng đếm số đặc trưng chung giữa top-$K$ của BoT-IoT và top-$K$ của UNSW-NB15.}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.62\textwidth]{topk_cv.pdf}
+\caption{Macro-F1 và F1 của lớp Theft theo số đặc trưng $K$ (thanh sai số là một độ lệch chuẩn)}
+\label{fig:topk}
+\end{figure}
+
+Từ $K=5$ lên $K=10$, Macro-F1 tăng mạnh từ 0,8393 lên 0,9170 và F1 của Theft tăng từ 0,6275 lên 0,9607; độ lệch chuẩn của F1 Theft ở $K=5$ (0,2116) cho thấy cấu hình này rất bất ổn giữa các fold. Từ $K=10$ trở lên, đường cong gần như phẳng: Macro-F1 chỉ tăng 0,0036 từ $K=10$ đến $K=20$, cùng cỡ với độ lệch chuẩn giữa các fold (0,0030--0,0038). $K=15$ có F1 Theft cao nhất (0,9728) và Macro-F1 thấp hơn $K=20$ khoảng 0,0028.
+
+Theo tiêu chí đã đặt trước là Macro-F1 trung bình, cấu hình được chọn là $K=20$. Cần đọc quyết định này đúng mức: ba cấu hình $K=10$, 15 và 20 không phân biệt được một cách chắc chắn với một lần chạy 5 fold và một hạt giống, nên việc chọn $K=20$ là chọn theo thứ hạng điểm trung bình, và cũng khớp với số đặc trưng mà mô hình LightGBM ở mục~\ref{sec:lgbm} sử dụng. Bảng~\ref{tab:topk} cũng cho thấy kết quả CV này dùng để chọn $K$, chưa phải kết quả trên tập test độc lập.
+
+\subsubsection{So sánh với danh sách UNSW}
+Độ trùng giữa hai bảng xếp hạng tăng dần theo $K$ nhưng thấp: 0/5, 1/10, 4/15 và 9/20. Chín đặc trưng chung ở top 20 là \feat{SRC\_TO\_DST\_SECOND\_BYTES}, \feat{L4\_DST\_PORT}, \feat{MAX\_IP\_PKT\_LEN}, \feat{LONGEST\_FLOW\_PKT}, \feat{IN\_BYTES}, \feat{DST\_TO\_SRC\_AVG\_THROUGHPUT}, \feat{SERVER\_TCP\_FLAGS}, \feat{TCP\_FLAGS} và \feat{CLIENT\_TCP\_FLAGS}. Kết quả này cho thấy hai bộ dữ liệu coi trọng những đặc trưng khác nhau ở các vị trí đầu, nhưng không kết luận được rằng danh sách UNSW kém hiệu quả trên BoT-IoT: thí nghiệm 03c chưa huấn luyện Random Forest bằng danh sách UNSW trên BoT-IoT. Đó là một thí nghiệm riêng, nêu ở mục~\ref{sec:next}.
+
+\subsection{Cân bằng lớp bằng Tomek Links và SMOTE trên ToN-IoT}\label{sec:03b}
+\subsubsection{Thiết kế}
+Notebook 03b \cite{nb03b} thử xem làm cân bằng tập huấn luyện ToN-IoT có giúp các lớp hiếm hay không. Quy trình gồm hai bước, chỉ áp dụng cho tập huấn luyện (validation và test giữ nguyên để không làm sai phân phối thật): Tomek Links \cite{tomek} xóa mẫu thuộc các lớp lớn nằm sát mẫu khác lớp, rồi SMOTE \cite{smote} sinh thêm mẫu tổng hợp cho ba lớp hiếm (\feat{Backdoor}, \feat{mitm}, \feat{ransomware}) đến 3.000 mẫu mỗi lớp. Tomek chạy trước SMOTE để không xóa nhầm mẫu tổng hợp. Mẫu tổng hợp nằm trong $[0,1]$, đúng miền của bộ co giãn.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Số mẫu huấn luyện ToN-IoT theo lớp trước và sau Tomek Links và SMOTE}
+\label{tab:tomek}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Lớp & Train gốc & Sau Tomek & Sau SMOTE & Mẫu tổng hợp \\
+\midrule
+Backdoor & 1.573 & 1.573 & 3.000 & 1.427 \\
+Benign & 215.223 & 199.238 & 199.238 & 0 \\
+ddos & 40.032 & 36.673 & 36.673 & 0 \\
+dos & 14.850 & 12.601 & 12.601 & 0 \\
+injection & 25.939 & 25.073 & 25.073 & 0 \\
+mitm & 382 & 382 & 3.000 & 2.618 \\
+password & 51.777 & 50.341 & 50.341 & 0 \\
+ransomware & 1.978 & 1.978 & 3.000 & 1.022 \\
+scanning & 16.685 & 11.124 & 11.124 & 0 \\
+xss & 191.174 & 183.937 & 183.937 & 0 \\
+\midrule
+Tổng & 559.613 & 522.920 & 527.987 & 5.067 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tomek Links xóa 36.693 mẫu, tập trung ở các lớp có biên chồng lấn: 33,33\% lớp \feat{scanning} và 15,14\% lớp \feat{dos} bị xóa, so với 3--8\% ở các lớp lớn còn lại. SMOTE thêm 5.067 mẫu tổng hợp; riêng \feat{mitm} tăng từ 382 lên 3.000 mẫu, gấp khoảng 7,9 lần số mẫu thật.
+
+\subsubsection{Kết quả và một cấu hình bị loại}
+Phép thử đầu tiên dùng LightGBM với tốc độ học 0,1 và không điều chuẩn, và cho thấy cân bằng lớp có vẻ có ích: Macro-F1 trên validation tăng từ 0,4290 lên 0,5108. Tuy nhiên khi lặp với ba hạt giống, cấu hình này không ổn định (Accuracy dao động từ 0,56 đến 0,79, mất mát validation tăng từ khoảng 0,3 lên 7--14), nên các số đó bị loại và không được dùng làm kết luận. Cấu hình ổn định hơn (tốc độ học 0,05, 400 cây, \feat{min\_child\_samples}=50, \feat{reg\_lambda}=5) cho kết quả ở Bảng~\ref{tab:tomekres}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{LightGBM ổn định trên ToN-IoT validation theo cách xử lý tập huấn luyện}
+\label{tab:tomekres}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Cấu hình & Accuracy & Macro-F1 & $F_1$ \feat{mitm} & $F_1$ \feat{ransomware} \\
+\midrule
+Train gốc & 0,9216 & 0,8763 & 0,8477 & 0,9695 \\
+Chỉ SMOTE & 0,9219 & 0,8756 & 0,8344 & 0,9690 \\
+Chỉ Tomek Links & 0,9216 & 0,8731 & 0,8321 & 0,9697 \\
+Tomek Links + SMOTE & 0,9214 & 0,8727 & 0,8278 & 0,9709 \\
+\bottomrule
+\end{tabular}
+\tablenote{Trung bình qua hai hạt giống; $F_1$ của \feat{Backdoor} bằng 1,000 ở cả bốn cấu hình. Validation chỉ có 82 mẫu \feat{mitm}.}
+\end{table}
+
+Bốn cấu hình chênh nhau dưới 0,004 Macro-F1, nằm trong nhiễu của một tập validation chỉ có 82 mẫu \feat{mitm}; Tomek Links kết hợp SMOTE không cải thiện so với train gốc. Kết luận của notebook là mất cân bằng lớp không phải điểm nghẽn trên ToN-IoT khi mô hình đã ổn định, nên tập huấn luyện gốc được dùng mặc định và tập đã cân bằng chỉ được giữ làm tùy chọn. Đây là kết quả âm tính nhưng có giá trị: nó cho biết các thiếu sót ở lớp hiếm của UNSW (mục~\ref{sec:artifacts}) không nên được giải quyết đơn giản bằng sinh mẫu. Kết quả này chỉ áp dụng cho ToN-IoT với mô hình LightGBM; chưa thử trên UNSW-NB15, nơi lớp hiếm khó hơn nhiều.
+
+
+
+\reportchapter{Mô hình}\label{ch:model}
+\subsection{Baseline LightGBM}\label{sec:baseline}
+Notebook 04 \cite{nb04} huấn luyện LightGBM \cite{lgbm} đa lớp làm mốc so sánh, với cấu hình mặc định hợp lý (200 cây, tốc độ học 0,05, 31 lá, hạt giống 42) trên 20 đặc trưng của mục~\ref{sec:03}. Trên UNSW validation (120.070 mẫu), baseline đạt Accuracy 97,57\% và Macro-F1 0,5228; qua CV 5 fold trên tập huấn luyện, Accuracy là 96,88\% (SD 0,0030) và Macro-F1 là 0,4742 (SD 0,0291). Khoảng cách lớn giữa Accuracy và Macro-F1 đến từ các lớp hiếm: $F_1$ của Backdoor chỉ 0,108, DoS 0,229 và Worms 0,265.
+
+\subsection{Tinh chỉnh bằng Optuna và mô hình cuối}\label{sec:lgbm}
+\subsubsection{Quy trình tinh chỉnh Optuna}
+Mô hình chính là LightGBM \cite{lgbm} đa lớp trên 20 đặc trưng của UNSW-NB15, tinh chỉnh bằng Optuna \cite{optuna}. Quy trình của notebook 04b \cite{nb04} dùng bộ lấy mẫu TPE với hạt giống 42 và bộ cắt tỉa MedianPruner, tối đa hóa Macro-F1 trung bình qua CV 3 fold, trên một tập tuning được cắt tối đa 12.000 dòng mỗi lớp từ tập huấn luyện để mỗi lần thử chạy nhanh mà vẫn giữ toàn bộ lớp hiếm. Tập validation chỉ dùng để báo cáo sau khi tuning xong, tập test không được dùng ở bước này. Lần thử đầu tiên được đặt bằng cấu hình baseline ở mục~\ref{sec:baseline} để biết Optuna có thực sự tốt hơn hay không. Đợt chạy này có 50 lần thử, trong đó 34 lần hoàn tất và 16 lần bị cắt tỉa; Macro-F1 CV tốt nhất trên tập tuning là 0,6552, so với 0,6441 của cấu hình baseline.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Không gian tìm kiếm Optuna và siêu tham số của mô hình dùng trong báo cáo}
+\label{tab:hparams}
+\begin{tabular}{@{}lllrr@{}}
+\toprule
+Siêu tham số & Không gian tìm & Thang & Mô hình dùng ở 06, 10 & Kết quả 04b \\
+\midrule
+\feat{n\_estimators} & 100--500, bước 50 & tuyến tính & 350 & 350 \\
+\feat{learning\_rate} & 0,02--0,2 & log & 0,0253 & 0,0253 \\
+\feat{num\_leaves} & 15--127 & tuyến tính & 77 & 65 \\
+\feat{max\_depth} & 4--12 & tuyến tính & 11 & 11 \\
+\feat{min\_child\_samples} & 5--100 & tuyến tính & 27 & 90 \\
+\feat{subsample} & 0,6--1,0 & tuyến tính & 0,837 & 0,877 \\
+\feat{colsample\_bytree} & 0,5--1,0 & tuyến tính & 0,908 & 0,916 \\
+\feat{reg\_alpha} & $10^{-3}$--10 & log & 0,0042 & 0,0159 \\
+\feat{reg\_lambda} & $10^{-3}$--10 & log & 0,110 & 0,0223 \\
+\feat{class\_weight} & không / \feat{balanced} & rời rạc & không & không \\
+\bottomrule
+\end{tabular}
+\tablenote{Cột ``Mô hình dùng ở 06, 10'' đọc trực tiếp từ tệp \feat{unsw\_lgbm\_optuna\_phong.joblib} (SHA-256 bắt đầu bằng \feat{fb64a47f}). Cột ``Kết quả 04b'' lấy từ \feat{unsw\_lgbm\_best\_params.json}, tức mô hình cục bộ \feat{unsw\_lgbm\_optuna.joblib}.}
+\end{table}
+
+Siêu tham số ở Bảng~\ref{tab:hparams} thuộc hai tệp mô hình khác nhau; sự khác biệt này được nêu rõ ở mục~\ref{sec:artifacts}.
+
+\subsubsection{Hai mươi đặc trưng đầu vào}
+Mô hình dùng 20 đặc trưng đầu bảng xếp hạng SHAP của UNSW-NB15: \feat{MIN\_IP\_PKT\_LEN}, \feat{MIN\_TTL}, \feat{MAX\_TTL}, \feat{SERVER\_TCP\_FLAGS}, \feat{SHORTEST\_FLOW\_PKT}, \feat{TCP\_FLAGS}, \feat{CLIENT\_TCP\_FLAGS}, \feat{DST\_TO\_SRC\_AVG\_THROUGHPUT}, \feat{OUT\_BYTES}, \feat{L4\_DST\_PORT}, \feat{RETRANSMITTED\_OUT\_BYTES}, \feat{L7\_PROTO}, \feat{NUM\_PKTS\_UP\_TO\_128\_BYTES}, \feat{LONGEST\_FLOW\_PKT}, \feat{SRC\_TO\_DST\_SECOND\_BYTES}, \feat{IN\_BYTES}, \feat{RETRANSMITTED\_OUT\_PKTS}, \feat{MAX\_IP\_PKT\_LEN}, \feat{RETRANSMITTED\_IN\_BYTES} và \feat{ICMP\_IPV4\_TYPE}. Cả notebook 06 và 10 nạp đúng danh sách này từ tệp cấu hình.
+
+
+\subsubsection{Hai tệp mô hình đã tinh chỉnh}\label{sec:artifacts}
+Dự án có hai tệp mô hình LightGBM đã tinh chỉnh, cùng 20 đặc trưng, cùng 350 cây, độ sâu 11 và tốc độ học 0,0253 nhưng khác \feat{num\_leaves}, \feat{min\_child\_samples} và các hệ số điều chuẩn (Bảng~\ref{tab:hparams}). Báo cáo gọi chúng là mô hình 04b và mô hình 06/10. Hai mô hình có Accuracy trên UNSW validation như nhau (98,21\%) và Macro-F1 gần nhau (0,6554 và 0,6497), nhưng không phải cùng một đối tượng, nên các chương sau luôn ghi rõ số liệu thuộc mô hình nào.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Hai tệp mô hình LightGBM đã tinh chỉnh và các notebook sử dụng chúng}
+\label{tab:artifacts}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+ & Mô hình 04b & Mô hình 06/10 \\
+\midrule
+Tệp & \feat{unsw\_lgbm\_optuna.joblib} (SHA-256 bắt đầu bằng \feat{ce5f6e2b}) & \feat{unsw\_lgbm\_optuna\_phong.joblib} (SHA-256 bắt đầu bằng \feat{fb64a47f}) \\
+Macro-F1 trên UNSW validation & 0,6554 & 0,6497 \\
+Accuracy trên UNSW validation & 98,21\% & 98,21\% \\
+Notebook dùng & 05 (SHAP), 07 (cảnh báo), 09 và 09b (trôi dữ liệu) & 06 (nhiễu), 10 (đánh giá chéo) \\
+\bottomrule
+\end{tabular}
+\tablenote{Notebook 06 lấy danh sách năm đặc trưng bị nhiễu từ bảng SHAP của notebook 05, tức từ mô hình 04b, rồi áp nhiễu lên mô hình 06/10. Hai mô hình dùng cùng 20 đặc trưng nên danh sách này áp dụng được cho cả hai, nhưng độ quan trọng SHAP của mô hình 04b có thể không đúng hệt với mô hình 06/10.}
+\end{table}
+
+Kho mã không ghi lại quy trình tinh chỉnh dẫn đến tệp mô hình 06/10, nên báo cáo mô tả mô hình này chỉ qua chính tệp (Bảng~\ref{tab:hparams}); quy trình Optuna ở trên là quy trình của notebook 04b. Đây là khoảng trống cần bổ sung (mục~\ref{sec:next}) và là lý do báo cáo không so sánh nguyên nhân khác biệt giữa hai mô hình.
+
+\subsubsection{Kết quả trên UNSW validation sạch}
+Trên 120.070 mẫu validation chưa nhiễu, mô hình 06/10 đạt Accuracy 98,21\% và Macro-F1 0,6497. Để so sánh, mô hình 04b đạt cùng Accuracy và Macro-F1 0,6554, còn baseline của mục~\ref{sec:baseline} đạt Accuracy 97,57\% và Macro-F1 0,5228, trên cùng tập validation và cùng 20 đặc trưng. Bảng~\ref{tab:clean} cho kết quả theo lớp của mô hình 06/10.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Kết quả theo lớp của mô hình trên UNSW validation sạch}
+\label{tab:clean}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Lớp & Số mẫu & Precision (\%) & Recall (\%) & $F_1$ \\
+\midrule
+Benign & 112.183 & 100,0 & 100,0 & 1,000 \\
+Exploits & 3.078 & 77,3 & 76,9 & 0,771 \\
+Fuzzers & 2.052 & 67,8 & 92,6 & 0,783 \\
+Generic & 588 & 81,1 & 67,3 & 0,736 \\
+Reconnaissance & 900 & 75,5 & 59,7 & 0,667 \\
+Shellcode & 348 & 76,6 & 78,2 & 0,774 \\
+Analysis & 184 & 48,9 & 62,5 & 0,549 \\
+Worms & 22 & 68,2 & 68,2 & 0,682 \\
+DoS & 414 & 66,0 & 24,9 & 0,361 \\
+Backdoor & 301 & 56,4 & 10,3 & 0,174 \\
+\midrule
+Macro trung bình & 120.070 & 71,8 & 64,1 & 0,6497 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Khoảng cách giữa Accuracy (98,21\%) và Macro-F1 (0,6497) đến từ các lớp tấn công hiếm. Backdoor chỉ đạt Recall 10,3\% và DoS 24,9\%; Fuzzers có Recall cao nhất trong nhóm tấn công (92,6\%) nhưng Precision chỉ 67,8\%, nghĩa là nhiều mẫu thuộc lớp khác bị gán nhầm thành Fuzzers. Lớp Benign gần như hoàn hảo (Precision và Recall đều trên 99,99\%). Đây là mốc ``sạch'' để đo mức suy giảm ở Chương~\ref{ch:robust}.
+
+Bảng~\ref{tab:f1cmp} so sánh $F_1$ theo lớp của baseline, mô hình 04b và mô hình 06/10. Tinh chỉnh bằng Optuna cải thiện mọi lớp so với baseline, nhiều nhất ở các lớp hiếm: Worms từ 0,265 lên 0,711, Shellcode từ 0,544 lên 0,779 và Backdoor từ 0,108 lên 0,186. Dù vậy, DoS (0,353) và Backdoor (0,186) vẫn là hai lớp yếu nhất, và đây là nơi nhiễu ở Chương~\ref{ch:robust} gây hại nặng nhất. Qua CV 5 fold trên tập huấn luyện, mô hình 04b đạt Macro-F1 0,6335 (SD 0,0080) so với 0,4742 (SD 0,0291) của baseline; khoảng cách này lớn hơn nhiều so với SD.
+
+\begin{table}[htbp]
+\centering\small
+\caption{$F_1$ theo lớp trên UNSW validation: baseline, mô hình 04b và mô hình 06/10}
+\label{tab:f1cmp}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Lớp & Số mẫu & Baseline & 04b & 06/10 \\
+\midrule
+Benign & 112.183 & 0,999 & 1,000 & 1,000 \\
+Exploits & 3.078 & 0,689 & 0,772 & 0,771 \\
+Fuzzers & 2.052 & 0,746 & 0,783 & 0,783 \\
+Generic & 588 & 0,574 & 0,725 & 0,736 \\
+Reconnaissance & 900 & 0,605 & 0,672 & 0,667 \\
+Shellcode & 348 & 0,544 & 0,779 & 0,774 \\
+Analysis & 184 & 0,469 & 0,573 & 0,549 \\
+Worms & 22 & 0,265 & 0,711 & 0,682 \\
+DoS & 414 & 0,229 & 0,353 & 0,361 \\
+Backdoor & 301 & 0,108 & 0,186 & 0,174 \\
+\midrule
+Macro-F1 & 120.070 & 0,5228 & 0,6554 & 0,6497 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Quy tắc phân loại nhị phân}\label{sec:binary}
+Để đánh giá bài toán ``có phải tấn công hay không'' trên các bộ dữ liệu có tập lớp khác nhau, notebook 10 \cite{nb10} gộp xác suất đa lớp thành điểm Attack rồi áp một ngưỡng cố định cho mọi tập đánh giá:
+\begin{equation}
+  s_{\mathrm{Attack}}(x)=1-P(\mathrm{Benign}\mid x),
+  \qquad \widehat{y}(x)=\mathbf{1}\{s_{\mathrm{Attack}}(x)\geq 0{,}5\}.
+\end{equation}
+Một mẫu tấn công được tính là phát hiện đúng nếu điểm Attack vượt ngưỡng, kể cả khi mô hình đoán sai loại tấn công. Ngưỡng 0,5 không được hiệu chỉnh lại cho từng tập.
+
+
+\reportchapter{Giải thích bằng SHAP và lớp cảnh báo}\label{ch:xai}
+\subsection{SHAP toàn cục và cục bộ trên mô hình 04b}\label{sec:shapglobal}
+Notebook 05 \cite{nb05} dùng TreeExplainer \cite{treeshap} trên mô hình 04b và tập UNSW validation, không huấn luyện lại và không dùng tập test. Vì Benign chiếm khoảng 93\% validation nên mẫu SHAP được lấy phân tầng: tối đa 300 dòng mỗi lớp (lớp nhỏ lấy hết, Worms có 22 và Analysis có 184), tổng 2.606 dòng. Kiểm tra tính cộng cho thấy sai số lớn nhất giữa điểm thô của mô hình và tổng SHAP cộng giá trị nền là $1{,}24\times10^{-13}$, nên các giá trị SHAP nhất quán với mô hình. Độ quan trọng của một đặc trưng là trung bình độ lớn tuyệt đối của SHAP trên mẫu, rồi trung bình qua 10 lớp.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.78\textwidth]{shap_global_top10.pdf}
+\caption{Mười đặc trưng quan trọng nhất theo SHAP của mô hình 04b (UNSW validation)}
+\label{fig:shapglobal}
+\end{figure}
+
+Hình~\ref{fig:shapglobal} cho thấy \feat{MIN\_TTL} (2,24) áp đảo, tiếp theo là \feat{MAX\_TTL} (1,01) và \feat{MIN\_IP\_PKT\_LEN} (0,60); hai đặc trưng sau đó là \feat{L4\_DST\_PORT} (0,28) và \feat{DST\_TO\_SRC\_AVG\_THROUGHPUT} (0,24). Mô hình vì vậy dựa chủ yếu vào hai nhóm đặc trưng: trường TTL của gói IP và độ dài gói tối thiểu. Bảng~\ref{tab:shapclass} cho thấy cách mỗi lớp dựa vào các đặc trưng khác nhau. \feat{MIN\_TTL} chi phối Benign (10,37), Exploits (4,03), DoS (3,44) và Generic (2,67); Backdoor dựa vào \feat{MAX\_TTL} (2,08) và \feat{MIN\_IP\_PKT\_LEN} (1,50); Fuzzers và Reconnaissance dựa nhiều vào độ dài gói tối thiểu; Worms dựa vào \feat{ICMP\_IPV4\_TYPE}, cổng đích và số byte truyền lại.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Ba đặc trưng có độ quan trọng SHAP cao nhất theo từng lớp (mô hình 04b)}
+\label{tab:shapclass}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{11.2cm}@{}}
+\toprule
+Lớp & Đặc trưng (trung bình $|$SHAP$|$) \\
+\midrule
+Analysis & \feat{LONGEST\_FLOW\_PKT} (0,487); \feat{SRC\_TO\_DST\_SECOND\_BYTES} (0,450); \feat{MIN\_IP\_PKT\_LEN} (0,362) \\
+Backdoor & \feat{MAX\_TTL} (2,076); \feat{MIN\_IP\_PKT\_LEN} (1,499); \feat{SRC\_TO\_DST\_SECOND\_BYTES} (0,629) \\
+Benign & \feat{MIN\_TTL} (10,373); \feat{MAX\_TTL} (2,153); \feat{SHORTEST\_FLOW\_PKT} (0,482) \\
+DoS & \feat{MIN\_TTL} (3,443); \feat{LONGEST\_FLOW\_PKT} (0,350); \feat{MIN\_IP\_PKT\_LEN} (0,333) \\
+Exploits & \feat{MIN\_TTL} (4,033); \feat{MAX\_TTL} (0,544); \feat{SERVER\_TCP\_FLAGS} (0,319) \\
+Fuzzers & \feat{MIN\_IP\_PKT\_LEN} (1,627); \feat{MIN\_TTL} (1,245); \feat{MAX\_TTL} (0,769) \\
+Generic & \feat{MIN\_TTL} (2,673); \feat{MAX\_TTL} (1,154); \feat{LONGEST\_FLOW\_PKT} (0,258) \\
+Reconnaissance & \feat{MIN\_IP\_PKT\_LEN} (1,790); \feat{MAX\_TTL} (1,566); \feat{DST\_TO\_SRC\_AVG\_THROUGHPUT} (0,494) \\
+Shellcode & \feat{MAX\_TTL} (1,268); \feat{TCP\_FLAGS} (0,668); \feat{OUT\_BYTES} (0,501) \\
+Worms & \feat{ICMP\_IPV4\_TYPE} (0,422); \feat{L4\_DST\_PORT} (0,362); \feat{RETRANSMITTED\_IN\_BYTES} (0,351) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Thứ hạng này khớp một phần với thứ hạng Random Forest ở mục~\ref{sec:03}: trên 20 đặc trưng chung, tương quan hạng Spearman là 0,487 ($p=0{,}029$); cả hai cùng đặt \feat{MIN\_TTL}, \feat{MAX\_TTL} và \feat{MIN\_IP\_PKT\_LEN} ở nhóm đầu nhưng khác thứ tự, và top 5 của hai bảng không trùng nhau (LightGBM xếp \feat{L4\_DST\_PORT} và \feat{DST\_TO\_SRC\_AVG\_THROUGHPUT} vào top 5 thay cho \feat{SERVER\_TCP\_FLAGS} và \feat{SHORTEST\_FLOW\_PKT}).
+
+Với giải thích cục bộ, notebook chọn ba mẫu được dự đoán đúng. Mẫu Benign có điểm nền 6,127 và điểm cuối 7,248, trong đó \feat{MIN\_TTL}=0,122 đóng góp +0,74. Mẫu Exploits có điểm nền $-8{,}123$; \feat{MIN\_TTL}=0,243 đẩy điểm lên +5,86, cùng với \feat{MAX\_TTL} và các cờ TCP, đưa điểm lớp này lên 0,256 và mô hình chọn Exploits. Mẫu Worms có điểm nền $-14{,}22$ và bốn đặc trưng đẩy mạnh nhất là \feat{RETRANSMITTED\_IN\_BYTES}=0 (+5,93), \feat{MAX\_TTL}=1 (+3,51), \feat{L4\_DST\_PORT}=0,001 (+2,68) và \feat{IN\_BYTES}=0 (+2,30), đưa điểm lên 4,729.
+
+Có ba điều cần thận trọng khi đọc các kết quả này. Một là SHAP mô tả cách mô hình dùng đặc trưng, không chứng minh quan hệ nhân quả với hành vi tấn công. Hai là TTL phụ thuộc hệ điều hành và hạ tầng thu thập hơn là bản chất cuộc tấn công, nên việc mô hình dựa mạnh vào TTL là dấu hiệu rủi ro khi dữ liệu đổi môi trường; Chương~\ref{ch:robust} cho thấy rủi ro này có thật. Ba là \feat{MIN\_TTL} và \feat{MAX\_TTL} có $r\approx1$ (Bảng~\ref{tab:corr}), nên độ quan trọng của chúng có thể bị chia sẻ cho nhau và không nên diễn giải riêng rẽ.
+
+\subsection{Lớp cảnh báo bằng Logistic Regression}\label{sec:alert}
+\subsubsection{Thiết kế}
+Notebook 07 \cite{nb07} mô phỏng một bảng điều khiển an ninh. LightGBM (tầng một) phân loại 10 lớp; Logistic Regression (tầng hai) chấm điểm nhị phân tấn công/Benign trên $K$ đặc trưng đầu bảng SHAP của mục~\ref{sec:shapglobal}; SHAP tuyến tính giải thích lý do của từng cảnh báo. LR được fit trên tập huấn luyện với \feat{class\_weight}=\feat{balanced}, còn $K$ và ngưỡng được chọn trên validation. Thử $K=5$, 10 và 20 cho PR-AUC 0,9968, 0,9967 và 0,9972, chênh nhau dưới 0,005, nên theo quy tắc chọn $K$ nhỏ nhất, $K=5$ được giữ: \feat{MIN\_TTL}, \feat{MAX\_TTL}, \feat{MIN\_IP\_PKT\_LEN}, \feat{L4\_DST\_PORT} và \feat{DST\_TO\_SRC\_AVG\_THROUGHPUT}. Ngưỡng 0,9602 là điểm làm $F_1$ của lớp tấn công cao nhất trên validation. Hệ số (trên thang Min--Max $[0,1]$) mạnh nhất là \feat{MAX\_TTL} ($+39{,}350$) và \feat{MIN\_TTL} ($+39{,}175$), tiếp theo là \feat{DST\_TO\_SRC\_AVG\_THROUGHPUT} ($-16{,}289$) và \feat{MIN\_IP\_PKT\_LEN} ($-9{,}055$); \feat{L4\_DST\_PORT} gần như không đóng góp ($-0{,}481$). Nói cách khác LR gần như chỉ dựa vào TTL: TTL cao nghiêng về tấn công, thông lượng chiều về cao nghiêng về Benign.
+
+Ba bộ phát hiện được so sánh: LightGBM báo động khi dự đoán khác Benign; LR báo động khi điểm $\ge 0{,}9602$; và kết hợp OR báo động khi một trong hai báo động. Mức nghiêm trọng (severity) dựa trên sự đồng thuận: HIGH khi cả hai tầng báo động, MEDIUM khi chỉ LightGBM báo, LOW khi chỉ LR báo.
+
+\subsubsection{Kết quả}
+\begin{table}[htbp]
+\centering\small
+\caption{Ba bộ phát hiện trên UNSW validation (7.887 mẫu tấn công, 112.183 mẫu Benign)}
+\label{tab:alertdet}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Bộ phát hiện & Precision & Recall & $F_1$ & \shortstack{Báo động giả\\trên 1.000 Benign} & \shortstack{Tổng\\cảnh báo} \\
+\midrule
+LightGBM & 0,9997 & 0,9997 & 0,9997 & 0,018 & 7.887 \\
+LR (5 đặc trưng) & 0,9946 & 0,9995 & 0,9970 & 0,383 & 7.926 \\
+LightGBM OR LR & 0,9946 & 0,9997 & 0,9972 & 0,383 & 7.928 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Chỉ với năm đặc trưng, LR đạt $F_1$ 0,9970, gần bằng LightGBM với 20 đặc trưng, nhưng không vượt LightGBM ở chỉ số nào. Recall của kết hợp OR bằng Recall của LightGBM ở mọi lớp (DoS vẫn là lớp duy nhất dưới 1,000, với 0,998 ở cả hai tầng): hai mẫu LightGBM bỏ sót thì LR cũng bỏ sót, nên LR không cứu thêm tấn công nào. Cái giá của OR là báo động giả tăng từ 0,018 lên 0,383 trên 1.000 mẫu Benign, gấp khoảng 21 lần.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Độ tin cậy của mức nghiêm trọng trên UNSW validation}
+\label{tab:severity}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Mức & Số cảnh báo & Tỷ lệ là tấn công thật \\
+\midrule
+HIGH & 7.885 & 99,97\% \\
+MEDIUM & 2 & 100,00\% \\
+LOW & 41 & 0,00\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Mức nghiêm trọng phân biệt rõ độ tin cậy (Bảng~\ref{tab:severity}): 41 cảnh báo LOW, tức chỉ LR báo mà LightGBM không báo, đều là báo động giả, đúng với ý nghĩa ``cần chuyên viên xem lại'' của thiết kế. Lý do cảnh báo gần như luôn là cùng ba đặc trưng: \feat{DST\_TO\_SRC\_AVG\_THROUGHPUT} (7.885 lần), \feat{MAX\_TTL} và \feat{MIN\_TTL} (7.883 lần mỗi đặc trưng), trong khi \feat{MIN\_IP\_PKT\_LEN} và \feat{L4\_DST\_PORT} chỉ xuất hiện 2 lần. Một ví dụ cảnh báo mức HIGH có nội dung: LightGBM đoán Exploits (73\%), điểm tấn công của LR bằng 1,00, lý do là \feat{MAX\_TTL}=1,00 ($+32{,}57$), \feat{MIN\_TTL}=1,00 ($+32{,}40$) và \feat{DST\_TO\_SRC\_AVG\_THROUGHPUT}=0,00 ($+2{,}54$); nhãn thật của mẫu này lại là Reconnaissance. Cảnh báo vẫn đúng (đây là tấn công) dù tên loại tấn công sai, nhắc rằng việc phân biệt Benign với tấn công dễ hơn nhiều so với phân loại loại tấn công. Sai số tính cộng của SHAP tuyến tính tối đa là $1{,}91\times10^{-5}$.
+
+Kết luận của lớp cảnh báo là LR năm đặc trưng đủ dùng làm tầng phụ nhẹ và giải thích được, nhưng trên UNSW-NB15 nó không tăng Recall và chỉ tăng báo động giả; giá trị của nó nằm ở khả năng giải thích và ở vai trò một bộ kiểm chứng độc lập. Cũng cần lưu ý LR dựa gần như hoàn toàn vào TTL, nên nhiều khả năng nhạy với cùng các dịch chuyển như mô hình chính; điều này chưa được thử trực tiếp. Notebook 07 có chạy một lần trên tập test (F1 của kết hợp OR là 0,9965), nhưng tệp kết quả đó không nằm trong commit nên không dùng làm số liệu chính.
+
+
+\reportchapter{Đánh giá độ bền}\label{ch:robust}
+Chương này xem xét hai kiểu suy giảm: nhiễu nhỏ có chủ đích trên một vài đặc trưng quan trọng (mục~\ref{sec:noise}) và chuyển sang bộ dữ liệu của một môi trường khác (mục~\ref{sec:shift}). Cả hai đều dùng mô hình 06/10 của mục~\ref{sec:artifacts}.
+
+\subsection{Độ nhạy với nhiễu có định hướng theo SHAP}\label{sec:noise}
+\subsubsection{Thiết lập}
+Notebook 06 \cite{nb06} thử mô hình trên toàn bộ 120.070 mẫu UNSW validation với nhiễu chỉ tác động lên năm đặc trưng có độ quan trọng SHAP tổng thể cao nhất trong bảng của notebook 05 (mục~\ref{sec:shapglobal}). Danh sách năm đặc trưng được cố định để các lần chạy so sánh được với nhau.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Năm đặc trưng bị nhiễu và độ lớn $\varepsilon=0{,}01$ quy về thang gốc}
+\label{tab:fiveeps}
+\begin{tabular}{@{}p{5cm}rr>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Đặc trưng & Khoảng giá trị (train) & $0{,}01\times$ khoảng & Ý nghĩa \\
+\midrule
+\feat{MIN\_TTL} & 0--255 & 2,55 & vài đơn vị TTL \\
+\feat{MAX\_TTL} & 0--255 & 2,55 & vài đơn vị TTL \\
+\feat{MIN\_IP\_PKT\_LEN} & 0--680 & 6,8 & khoảng 7 byte \\
+\feat{L4\_DST\_PORT} & 0--65.535 & 655,35 & cổng đích đổi khoảng 655 \\
+\feat{DST\_TO\_SRC\_AVG\_THROUGHPUT} & 0--$2{,}35\times10^{7}$ & $2{,}35\times10^{5}$ & thông lượng đổi 1\% miền \\
+\bottomrule
+\end{tabular}
+\tablenote{Khoảng giá trị lấy từ bộ co giãn Min--Max đã fit trên tập huấn luyện UNSW-NB15.}
+\end{table}
+
+Thuật toán không dùng gradient vì mô hình là tập cây quyết định, nên tên notebook (``fgsm'') chỉ gọi tên họ phương pháp. Với mỗi mức $\varepsilon\in\{0{,}01;\,0{,}05;\,0{,}10\}$, các đặc trưng được duyệt tuần tự một lần:
+\begin{enumerate}
+  \item tính tổn thất hiện tại $\ell(x)=-\log P(y\mid x)$ của nhãn thật $y$;
+  \item thử cộng và trừ $\varepsilon$ vào đặc trưng đang xét (cắt về $[0,1]$), tính $\ell$ của hai biến thể;
+  \item giữ biến thể làm $\ell$ tăng nhiều hơn, nếu có; nếu không biến thể nào làm tăng thì giữ nguyên đặc trưng;
+  \item chuyển sang đặc trưng kế tiếp với mẫu đã cập nhật.
+\end{enumerate}
+Vì mỗi đặc trưng chỉ được sửa một lần, độ thay đổi tối đa trên mỗi đặc trưng là $\varepsilon$ trên thang đã chuẩn hóa, và chỉ năm trong 20 đặc trưng bị thay đổi. Phương pháp dùng nhãn thật và truy vấn xác suất của mô hình, nên là một phép kiểm tra tồi tệ nhất có chủ đích chứ không phải mô phỏng một kẻ tấn công không biết nhãn.
+
+\subsubsection{Kết quả tổng hợp}
+\begin{table}[htbp]
+\centering\small
+\caption{Kết quả đa lớp trên UNSW validation theo mức nhiễu}
+\label{tab:robust}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Mức nhiễu $\varepsilon$ & Accuracy & Macro-F1 & Giảm Macro-F1 so với sạch \\
+\midrule
+0 (dữ liệu sạch) & 98,21\% & 0,6497 & -- \\
+0,01 & 93,98\% & 0,1647 & 0,4850 \\
+0,05 & 93,80\% & 0,1204 & 0,5293 \\
+0,10 & 93,75\% & 0,1165 & 0,5332 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Phần lớn suy giảm xảy ra ngay ở $\varepsilon=0{,}01$: Macro-F1 mất 0,4850, tức khoảng 75\% giá trị ban đầu, trong khi tăng nhiễu thêm mười lần chỉ làm mất thêm 0,0483. Accuracy lại chỉ giảm từ 98,21\% xuống 93,98\% vì Benign chiếm 93,43\% số mẫu validation và vẫn được nhận diện gần như tuyệt đối sau nhiễu; Accuracy vì thế che mất sự sụp đổ ở các lớp tấn công.
+
+\subsubsection{Kết quả theo lớp}
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{$F_1$ và Recall (\%) theo lớp và mức nhiễu trên UNSW validation}
+\label{tab:perclass}
+\begin{tabular}{@{}lr cccc @{\hspace{10pt}} cccc@{}}
+\toprule
+ & & \multicolumn{4}{c}{$F_1$ tại $\varepsilon=$} & \multicolumn{4}{c}{Recall (\%) tại $\varepsilon=$} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+Lớp & Số mẫu & 0 & 0,01 & 0,05 & 0,10 & 0 & 0,01 & 0,05 & 0,10 \\
+\midrule
+Benign & 112.183 & 1,000 & 0,985 & 0,981 & 0,980 & 100,0 & 100,0 & 100,0 & 100,0 \\
+Exploits & 3.078 & 0,771 & 0,162 & 0,149 & 0,133 & 76,9 & 15,0 & 14,0 & 12,1 \\
+Fuzzers & 2.052 & 0,783 & 0,000 & 0,000 & 0,000 & 92,6 & 0,0 & 0,0 & 0,0 \\
+Generic & 588 & 0,736 & 0,462 & 0,049 & 0,034 & 67,3 & 34,2 & 2,7 & 1,9 \\
+Reconnaissance & 900 & 0,667 & 0,000 & 0,000 & 0,000 & 59,7 & 0,0 & 0,0 & 0,0 \\
+Shellcode & 348 & 0,774 & 0,000 & 0,000 & 0,000 & 78,2 & 0,0 & 0,0 & 0,0 \\
+Analysis & 184 & 0,549 & 0,000 & 0,000 & 0,000 & 62,5 & 0,0 & 0,0 & 0,0 \\
+Worms & 22 & 0,682 & 0,000 & 0,000 & 0,000 & 68,2 & 0,0 & 0,0 & 0,0 \\
+DoS & 414 & 0,361 & 0,025 & 0,026 & 0,018 & 24,9 & 1,9 & 1,4 & 1,0 \\
+Backdoor & 301 & 0,174 & 0,014 & 0,000 & 0,000 & 10,3 & 2,0 & 0,0 & 0,0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.72\textwidth]{robust_recall_heatmap.pdf}
+\caption{Recall (\%) theo lớp và mức nhiễu $\varepsilon$ trên UNSW validation}
+\label{fig:heat}
+\end{figure}
+
+Tại $\varepsilon=0{,}01$, $F_1$ của Analysis, Fuzzers, Reconnaissance, Shellcode và Worms cùng giảm về 0; Recall của Backdoor và DoS còn 1,99\% và 1,93\%. Fuzzers là ví dụ rõ nhất: từ Recall 92,6\% xuống 0,0\%, tức mọi mẫu Fuzzers bị đoán sang lớp khác. Hai lớp còn giữ được tín hiệu là Generic (Recall 34,2\% ở $\varepsilon=0{,}01$) và Exploits (15,0\%). Generic cũng cho thấy diễn biến không đơn điệu theo $\varepsilon$ ở mức chi tiết: $F_1$ giảm từ 0,736 xuống 0,462 rồi 0,049, nên mức nhiễu lớn hơn không chỉ làm thay đổi ranh giới quyết định theo một hướng.
+
+\subsubsection{Bao nhiêu mẫu tấn công bị coi là Benign?}
+Notebook 06 báo cáo chỉ số đa lớp nên không cho biết mẫu tấn công bị đoán sang lớp tấn công khác hay sang Benign, trong khi hai trường hợp này có hậu quả vận hành rất khác nhau. Có thể suy ra gần đúng từ lớp Benign: Recall Benign và $F_1$ Benign xác định Precision Benign, và từ đó số mẫu được đoán là Benign nhưng thực chất là tấn công.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Số mẫu tấn công bị đoán là Benign, suy ra từ Precision và Recall của lớp Benign}
+\label{tab:leak}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$\varepsilon$ & Precision Benign (\%) & Số tấn công bị đoán là Benign & Trên 7.887 tấn công (\%) \\
+\midrule
+0,00 & 100,00 & 2 & 0,0 \\
+0,01 & 96,99 & 3.483 & 44,2 \\
+0,05 & 96,30 & 4.315 & 54,7 \\
+0,10 & 96,08 & 4.575 & 58,0 \\
+\bottomrule
+\end{tabular}
+\tablenote{Suy ra bằng $P=F_1R/(2R-F_1)$ với $R$ và $F_1$ của lớp Benign trong Bảng~\ref{tab:perclass} và 112.183 mẫu Benign thật. Đây là đại lượng suy diễn từ bảng kết quả, chưa được notebook 06 in trực tiếp.}
+\end{table}
+
+Ở $\varepsilon=0{,}01$, khoảng 3.483 trong 7.887 mẫu tấn công (44,2\%) bị đoán là Benign, tăng lên 58,0\% ở $\varepsilon=0{,}10$. Nhiễu nhỏ vì thế vừa làm sai loại tấn công vừa làm lọt một phần đáng kể tấn công; Benign vẫn gần như không bị ảnh hưởng nên cảnh báo giả hầu như không đổi.
+
+\subsubsection{Giải thích và giới hạn}
+Nguyên nhân khả dĩ là mô hình dựa nhiều vào vài đặc trưng thấp chiều như TTL và độ dài gói tối thiểu: bảng SHAP của notebook 05 trên mô hình 04b xếp \feat{MIN\_TTL} (tổng 2,24), \feat{MAX\_TTL} (1,01) và \feat{MIN\_IP\_PKT\_LEN} (0,60) cao hơn hẳn hai đặc trưng còn lại. Các đặc trưng này gắn với hệ điều hành và hạ tầng thu thập hơn là với hành vi tấn công, nên một ranh giới quyết định dựa vào chúng dễ dịch chuyển; đây là giả thuyết, chưa được kiểm chứng bằng thí nghiệm loại bỏ đặc trưng. Cũng cần lưu ý ba giới hạn của phép đo: (i) nhiễu tác động trên thang chuẩn hóa nên chưa bảo đảm giá trị mới thực tế hợp lệ, chẳng hạn TTL và cổng là số nguyên, và $\varepsilon=0{,}01$ trên cổng đích tương ứng khoảng 655 cổng; (ii) nhiễu dùng nhãn thật nên mạnh hơn một kẻ tấn công thực tế; (iii) kết quả mới đo trên một mô hình, một hạt giống và một danh sách năm đặc trưng.
+
+\subsection{Độ bền khi chuyển miền dữ liệu}\label{sec:shift}
+\subsubsection{Thiết lập}
+Notebook 10 \cite{nb10} đánh giá nguyên vẹn mô hình huấn luyện trên UNSW-NB15, không huấn luyện lại, trên ba tập: UNSW test (cùng miền), BoT-IoT (1.568.212 dòng) và ToN-IoT (7.508.008 dòng). Dữ liệu miền đích được đọc theo lô 100.000 dòng, đổi giá trị vô hạn thành giá trị thiếu, biến đổi bằng bộ tiền xử lý đã fit ở UNSW, rồi lấy đúng 20 đặc trưng mô hình yêu cầu theo đúng thứ tự cột. Điểm Attack và ngưỡng 0,5 theo phương trình ở mục~\ref{sec:binary}.
+
+\subsubsection{Kết quả}
+\begin{table}[htbp]
+\centering\small
+\caption{Đánh giá nhị phân của mô hình ở ngưỡng 0,5 trên ba tập}
+\label{tab:cross}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Tập đánh giá & Số mẫu & \% Attack & Accuracy & Precision & Recall & $F_1$ & AP \\
+\midrule
+UNSW test & 120.071 & 6,57 & 100,00 & 99,99 & 100,00 & 99,99 & 100,00 \\
+BoT-IoT & 1.568.212 & 98,31 & 19,58 & 99,10 & 18,37 & 30,99 & 98,50 \\
+ToN-IoT & 7.508.008 & 61,48 & 68,52 & 91,01 & 54,15 & 67,90 & 84,54 \\
+\bottomrule
+\end{tabular}
+\tablenote{Các chỉ số tính theo phần trăm. Precision, Recall và $F_1$ dành cho lớp Attack. AP tính từ điểm Attack trước khi đặt ngưỡng.}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Ma trận nhầm lẫn nhị phân, tỷ lệ báo động giả và tỷ lệ bỏ sót}
+\label{tab:crossconf}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Tập đánh giá & TN & FP & FN & TP & FPR (\%) & FNR (\%) \\
+\midrule
+UNSW test & 112.183 & 1 & 0 & 7.887 & 0,00 & 0,00 \\
+BoT-IoT & 23.962 & 2.570 & 1.258.512 & 283.168 & 9,69 & 81,63 \\
+ToN-IoT & 2.645.191 & 246.888 & 2.116.286 & 2.499.643 & 8,54 & 45,85 \\
+\bottomrule
+\end{tabular}
+\tablenote{FPR $=\mathrm{FP}/(\mathrm{FP}+\mathrm{TN})$; FNR $=\mathrm{FN}/(\mathrm{FN}+\mathrm{TP})$.}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{unsw_to_toniot_pca_kde.png}
+\caption{Hình chiếu PCA (trái) và mật độ KDE của thành phần chính thứ nhất (phải) của UNSW test và một mẫu ToN-IoT trên 20 đặc trưng của mô hình}
+\label{fig:pca}
+\end{figure}
+
+Trên UNSW test, mô hình phát hiện đủ 7.887 mẫu Attack và chỉ có một báo động giả, nên Accuracy làm tròn thành 100,00\%. Trên BoT-IoT, mô hình bỏ sót 1.258.512 trong 1.541.680 mẫu tấn công (FNR 81,63\%) trong khi chỉ có 2.570 báo động giả; Precision vẫn 99,10\% vì rất ít mẫu Benign bị báo nhầm, nhưng Recall chỉ 18,37\%. Trên ToN-IoT, mô hình bỏ sót 2.116.286 trong 4.615.929 mẫu tấn công (FNR 45,85\%), với FPR 8,54\%.
+
+Đọc kết quả cần đối chiếu với tỷ lệ lớp. Ở BoT-IoT, một bộ phân loại luôn trả lời ``Attack'' sẽ đạt Accuracy 98,31\%, cao hơn rất nhiều so với 19,58\% của mô hình, và AP 98,50\% chỉ cao hơn tỷ lệ Attack khoảng 0,19 điểm phần trăm, tức điểm của mô hình gần như không xếp hạng được tấn công trên miền này. Ở ToN-IoT, AP 84,54\% cao hơn tỷ lệ Attack 61,48\% khoảng 23,06 điểm phần trăm, nên điểm vẫn mang thông tin xếp hạng dù ngưỡng 0,5 bỏ sót gần một nửa tấn công. Hai miền do đó suy giảm theo hai kiểu: BoT-IoT mất cả khả năng xếp hạng, còn ToN-IoT mất chủ yếu ở việc đặt ngưỡng. Nhận định thứ hai là suy luận từ AP, chưa được thử bằng cách đổi ngưỡng.
+
+Suy giảm khi đổi bộ dữ liệu phù hợp với các nghiên cứu về tổng quát hóa liên bộ dữ liệu cho NIDS \cite{cantone}, vốn chỉ ra hiệu năng của NIDS học máy giảm mạnh khi phân phối đặc trưng của mạng triển khai khác mạng huấn luyện \cite{layeghy}.
+
+Hình~\ref{fig:pca} cho thấy hai phân phối khác nhau: trên thành phần chính đầu tiên, UNSW test có một đỉnh nhọn ở khoảng 0,6 còn ToN-IoT có đỉnh ở khoảng $-1{,}4$ và nhiều đỉnh phụ. Hình chỉ minh họa khác biệt phân phối trên các đặc trưng mô hình dùng và không xác định nguyên nhân của mức suy giảm; biểu đồ này cũng chưa tách theo nhãn nên không cho biết lớp nào bị lệch.
+
+\reportchapter{Riêng tư vi phân}\label{ch:dp}
+Chương này trình bày thí nghiệm riêng tư vi phân (DP) của notebook 08 \cite{nb08}, theo bản da5e98f mà nhóm đã chốt. Số liệu được đối chiếu từ các tệp kết quả của notebook với kho mã, và phạm vi áp dụng được nêu rõ ở các mục sau.
+
+\subsection{Phạm vi và thiết lập}
+Riêng tư vi phân đảm bảo rằng đầu ra của một thuật toán thay đổi rất ít khi thêm hoặc bớt một mẫu huấn luyện; tham số $\varepsilon$ càng nhỏ thì đảm bảo càng mạnh và nhiễu thêm vào càng lớn \cite{dwork}. Notebook 08 đo cái giá về hiệu năng của đảm bảo này trên một bài toán cụ thể: phân loại nhị phân Attack/Benign trên UNSW-NB15 bằng Logistic Regression (LR), không phải bằng mô hình LightGBM của Chương~\ref{ch:model}. LR chỉ dùng năm đặc trưng \feat{MIN\_TTL}, \feat{MAX\_TTL}, \feat{MIN\_IP\_PKT\_LEN}, \feat{L4\_DST\_PORT} và \feat{DST\_TO\_SRC\_AVG\_THROUGHPUT}, trùng với năm đặc trưng bị nhiễu ở mục~\ref{sec:noise} và với năm đặc trưng của lớp cảnh báo ở mục~\ref{sec:alert}. Nhãn là \texttt{Label}, trong đó tấn công thuộc mọi lớp khác Benign.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Thiết lập thí nghiệm DP của notebook 08 (commit da5e98f)}
+\label{tab:dpconfig}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{10cm}@{}}
+\toprule
+Mục & Giá trị \\
+\midrule
+Dữ liệu & UNSW-NB15 đã xử lý: huấn luyện 560.328 mẫu, validation 120.070 mẫu; tỷ lệ Attack 6,57\% ở cả hai tập \\
+Mô hình DP & \feat{diffprivlib.models.LogisticRegression}, phiên bản 0.6.6; \feat{BudgetAccountant} với $\delta=0$ (riêng tư vi phân thuần $\varepsilon$) \\
+Mức $\varepsilon$ & 0,1; 0,5; 1,0; 2,0; 5,0 \\
+Cận chuẩn dữ liệu & \feat{data\_norm} $=2{,}237$; chuẩn lớn nhất của một dòng huấn luyện là 1,8405 và notebook kiểm tra điều kiện này bằng \feat{assert} \\
+Siêu tham số chung & $C=1{,}0$; có hệ số chặn; \feat{max\_iter}=1000; \feat{tol}=$10^{-4}$; \feat{random\_state}=42 \\
+Baseline & \feat{sklearn.linear\_model.LogisticRegression} cùng cấu hình chung, không thêm nhiễu \\
+Ngưỡng và chỉ số & Ngưỡng 0,5; Accuracy, Precision, Recall, $F_1$ và PR-AUC trên validation \\
+Môi trường & scikit-learn 1.7.2, diffprivlib 0.6.6, SciPy 1.17.1 \\
+\bottomrule
+\end{tabular}
+\tablenote{Giá trị \feat{data\_norm} lớn hơn $\sqrt{5}\approx2{,}236$, là chuẩn lớn nhất có thể của một vectơ năm chiều có các thành phần trong $[0,1]$. Notebook cũng dừng nếu có cảnh báo số học dạng \feat{RuntimeWarning} hoặc nếu hệ số, xác suất chứa NaN hay vô cực.}
+\end{table}
+
+Thuật toán của \feat{diffprivlib} \cite{diffprivlib} dựa trên phương pháp nhiễu hóa hàm mục tiêu của Chaudhuri và cộng sự \cite{chaudhuri}. Baseline và DP-LR dùng chung cấu hình ở Bảng~\ref{tab:dpconfig}, nên khác biệt giữa hai bên chỉ đến từ nhiễu DP. Cần phân biệt baseline này với lớp cảnh báo LR ở mục~\ref{sec:alert}: lớp cảnh báo dùng \feat{class\_weight}=\feat{balanced} và ngưỡng 0,9602, còn baseline ở đây không đặt trọng số lớp và dùng ngưỡng 0,5, nên hai bộ số không nên so với nhau.
+
+\subsection{Kết quả}
+\begin{table}[htbp]
+\centering\small
+\caption{Logistic Regression không DP và có DP trên UNSW validation (ngưỡng 0,5)}
+\label{tab:dpresult}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrcccccr@{}}
+\toprule
+Mô hình & $\varepsilon$ & Accuracy & Precision & Recall & $F_1$ & PR-AUC & Dự đoán khác baseline \\
+\midrule
+LR thường & -- & 0,9996 & 0,9946 & 0,9995 & 0,9970 & 0,9967 & 0 \\
+DP-LR & 0,1 & 0,9989 & 0,9945 & 0,9890 & 0,9917 & 0,9978 & 83 \\
+DP-LR & 0,5 & 0,9996 & 0,9946 & 0,9995 & 0,9970 & 0,9968 & 0 \\
+DP-LR & 1,0 & 0,9996 & 0,9946 & 0,9995 & 0,9970 & 0,9968 & 0 \\
+DP-LR & 2,0 & 0,9996 & 0,9946 & 0,9995 & 0,9970 & 0,9967 & 0 \\
+DP-LR & 5,0 & 0,9996 & 0,9946 & 0,9995 & 0,9970 & 0,9967 & 0 \\
+\bottomrule
+\end{tabular}
+\tablenote{``Dự đoán khác baseline'' là số mẫu trong 120.070 mẫu validation mà DP-LR gán nhãn khác LR thường tại ngưỡng 0,5. Dòng ``LR thường'' là mốc so sánh.}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.92\textwidth]{dp_privacy_utility.pdf}
+\caption{$F_1$ và Recall của DP-LR theo $\varepsilon$ so với LR thường (trục dọc bắt đầu từ 0,985)}
+\label{fig:dp}
+\end{figure}
+
+Ở $\varepsilon=0{,}5$; 1; 2 và 5, DP-LR gán đúng cùng nhãn với LR thường trên cả 120.070 mẫu validation, nên mọi chỉ số tại ngưỡng 0,5 trùng baseline: Accuracy 0,9996, Recall 0,9995 và $F_1$ 0,9970. Ở $\varepsilon=0{,}1$, mức bảo vệ mạnh nhất, 83 dự đoán thay đổi (khoảng 0,07\% số mẫu), Recall giảm từ 0,9995 xuống 0,9890 và $F_1$ từ 0,9970 xuống 0,9917, còn Precision gần như không đổi (0,9945 so với 0,9946).
+
+Có thể quy các chỉ số về số mẫu bằng cách đổi ngược từ Recall và Precision trên 7.887 mẫu tấn công của tập validation.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Số mẫu tấn công được phát hiện, bị bỏ sót và số báo động giả, suy ra từ Bảng~\ref{tab:dpresult}}
+\label{tab:dpcounts}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Mô hình & $\varepsilon$ & Phát hiện (TP) & Bỏ sót (FN) & Báo động giả (FP) \\
+\midrule
+LR thường & -- & 7.883 & 4 & 43 \\
+DP-LR & 0,1 & 7.800 & 87 & 43 \\
+DP-LR & 0,5 & 7.883 & 4 & 43 \\
+DP-LR & 1,0 & 7.883 & 4 & 43 \\
+DP-LR & 2,0 & 7.883 & 4 & 43 \\
+DP-LR & 5,0 & 7.883 & 4 & 43 \\
+\bottomrule
+\end{tabular}
+\tablenote{Đây là số suy ra bằng $\mathrm{TP}=\mathrm{Recall}\times7.887$ và $\mathrm{FP}=\mathrm{TP}\,(1/\mathrm{Precision}-1)$, làm tròn đến số nguyên; notebook 08 không in trực tiếp ma trận nhầm lẫn.}
+\end{table}
+
+Bảng~\ref{tab:dpcounts} cho thấy toàn bộ 83 dự đoán thay đổi ở $\varepsilon=0{,}1$ là tấn công bị chuyển thành Benign: bỏ sót tăng từ 4 lên 87, trong khi số báo động giả giữ nguyên ở 43. Nói cách khác, nhiễu DP mạnh làm mô hình lọt thêm tấn công chứ không tạo thêm báo động giả. Cần đọc con số này đúng quy mô: bỏ sót 87 trong 7.887 mẫu vẫn là Recall 98,9\%.
+
+PR-AUC của DP-LR ở $\varepsilon=0{,}1$ (0,9978) cao hơn baseline (0,9967). Chênh lệch này cỡ $10^{-3}$, đi cùng với Recall thấp hơn, nên không nên đọc là DP làm mô hình tốt hơn; nhiễu làm thay đổi điểm số mà không làm nhãn tại ngưỡng 0,5 thay đổi (xem các mức $\varepsilon\ge0{,}5$, PR-AUC dao động ở chữ số thập phân thứ ba trong khi nhãn không đổi). Hệ số lớn nhất của mô hình ở $\varepsilon=0{,}1$ là 18,15, thấp hơn nhiều so với 34,00 của baseline, cho thấy nhiễu kéo mô hình về phía hệ số nhỏ hơn.
+
+\subsection{Diễn giải}
+Với bài toán này, đánh đổi giữa riêng tư và hiệu năng chỉ xuất hiện rõ ở mức $\varepsilon$ nhỏ nhất đã thử. Nhiều khả năng lý do là mô hình có rất ít tham số (năm hệ số và một hệ số chặn) và được huấn luyện trên hơn 560 nghìn mẫu, nên lượng nhiễu cần thêm để che một mẫu đơn lẻ nhỏ so với tín hiệu của cả tập; đây là giải thích khả dĩ, chưa được kiểm chứng bằng thí nghiệm thay đổi kích thước tập huấn luyện hay số đặc trưng. Hai điều không được suy ra từ kết quả: kết quả không cho biết mức rò rỉ thông tin riêng tư thực tế (không có thí nghiệm tấn công suy luận thành viên), và các mô hình có nhiều tham số hơn như LightGBM với 20 đặc trưng chưa được thử với DP nên chưa thể dự đoán hiệu năng của chúng.
+
+\subsection{Giới hạn}\label{sec:dplimits}
+\begin{itemize}
+  \item DP chỉ áp dụng cho bước huấn luyện LR. Chọn đặc trưng bằng SHAP, điền giá trị thiếu, co giãn Min--Max và việc chọn cận \feat{data\_norm} nằm ngoài ngân sách riêng tư, nên không thể nói toàn bộ đường ống có riêng tư vi phân; notebook cũng nêu giới hạn này.
+  \item Mỗi mức $\varepsilon$ là một lần huấn luyện với một hạt giống (42), tức một lần lấy mẫu nhiễu; chưa có độ biến thiên giữa các lần chạy. Kết luận ``không thay đổi'' ở $\varepsilon\ge0{,}5$ và mức giảm ở $\varepsilon=0{,}1$ cần được lặp với nhiều hạt giống để chắc chắn.
+  \item Các chỉ số tính trên tập validation, chưa phải tập test.
+  \item Năm mô hình ở năm mức $\varepsilon$ được huấn luyện độc lập; ngân sách $\varepsilon$ của từng mô hình không cộng dồn với nhau.
+  \item Hình do notebook 08 vẽ dùng trục dọc rất hẹp (từ khoảng 0,992 đến 0,997 cho $F_1$), làm các chênh lệch cỡ 0,5 điểm phần trăm trông lớn. Báo cáo vẽ lại hình từ cùng bảng số liệu với trục bắt đầu từ 0,985.
+\end{itemize}
+
+
+\reportchapter{Giám sát trôi dữ liệu}\label{ch:drift}
+\subsection{Mục tiêu và thiết kế}
+Mô hình ở môi trường vận hành sẽ gặp dữ liệu khác với dữ liệu huấn luyện. Notebook 09 \cite{nb09} và bản hiệu chỉnh mở rộng 09b \cite{nb09b} xây hai bộ phát hiện trôi dữ liệu trên mô hình 04b, không huấn luyện lại, không dùng tập test và không dùng nhãn trong quy tắc cảnh báo (nhãn chỉ để đo hiệu năng sau cùng):
+\begin{itemize}
+  \item \textbf{KS có hiệu chỉnh Holm.} So sánh phân phối của từng đặc trưng trong số 20 đặc trưng giữa một batch và tập tham chiếu bằng kiểm định Kolmogorov--Smirnov; p-value được điều chỉnh bằng phương pháp Holm \cite{holm} trong từng batch và chỉ tính là cảnh báo khi thống kê KS $\ge 0{,}10$ để tránh cảnh báo cho sai khác quá nhỏ. Batch bị cảnh báo nếu có ít nhất một đặc trưng bị gắn cờ.
+  \item \textbf{Phương sai SHAP.} Với từng cặp (đặc trưng, lớp), tính phương sai của giá trị SHAP trên các mẫu của batch; điểm của batch là trung bình độ lệch tuyệt đối của phương sai so với phương sai tham chiếu, chuẩn hóa theo phương sai tham chiếu. Ngưỡng là phân vị 95\% của điểm trên các batch hiệu chỉnh lấy từ tập huấn luyện.
+\end{itemize}
+Cảnh báo kết hợp (OR) được gọi là \emph{review alarm}: đề xuất điều tra, chứ không tự động huấn luyện lại. Tập tham chiếu gồm 2.000 dòng huấn luyện; các batch hiệu chỉnh lấy từ phần huấn luyện không giao với tham chiếu. Mỗi batch có 2.000 dòng. Đánh giá dùng sáu batch lấy từ UNSW validation, mỗi batch có một bản gốc làm đối chứng và một bản dịch chuyển tổng hợp: cộng 0,15 (trên thang $[0,1]$, không cắt) vào ba đặc trưng \feat{MIN\_TTL}, \feat{MAX\_TTL} và \feat{MIN\_IP\_PKT\_LEN}. Bản 09b tăng số batch hiệu chỉnh từ 8 lên 30 và số mẫu SHAP mỗi batch từ 300 lên 1.000, giữ nguyên các batch đánh giá và hạt giống.
+
+\subsection{Kết quả trên dịch chuyển mạnh}
+\begin{table}[htbp]
+\centering\small
+\caption{Số batch bị cảnh báo trên 6 batch gốc và 6 batch dịch chuyển $+0{,}15$ (09b)}
+\label{tab:driftmain}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Bộ phát hiện & Batch gốc & Batch dịch chuyển \\
+\midrule
+KS + Holm, $\mathrm{KS}\ge0{,}10$ & 0/6 & 6/6 \\
+Phương sai SHAP & 1/6 & 6/6 \\
+Kết hợp OR & 1/6 & 6/6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+KS gắn cờ đúng ba đặc trưng bị can thiệp ở cả sáu batch dịch chuyển và không gắn cờ đặc trưng nào ở batch gốc; thống kê KS lớn nhất của batch gốc nằm trong khoảng 0,0265--0,0450, còn của batch dịch chuyển đều bằng 1,0. Điểm SHAP của batch dịch chuyển nằm trong khoảng 2,99--3,08, vượt xa ngưỡng. Đây là một dịch chuyển rất mạnh nên dễ phát hiện; kết quả không cho biết độ nhạy với dịch chuyển nhỏ hay từ từ. Hiệu năng hậu kiểm giảm theo: trung bình trên sáu batch, Accuracy giảm từ 98,24\% xuống 80,20\% và Macro-F1 theo batch giảm từ 0,6097 xuống 0,3353, với Macro-F1 giảm ở cả sáu cặp batch.
+
+\subsubsection{Ảnh hưởng của hiệu chỉnh ngưỡng SHAP}
+Hiệu chỉnh mở rộng đổi ngưỡng SHAP từ 0,2871 (8 batch, 300 mẫu) xuống 0,2050 (30 batch, 1.000 mẫu), kèm điểm hiệu chỉnh nằm trong khoảng 0,1166--0,2146. Ở bản 09, batch gốc số 6 bị cảnh báo (0,3756 so với ngưỡng 0,2871); ở bản 09b, batch này không còn bị cảnh báo (0,1682) nhưng batch gốc số 1 lại bị cảnh báo (0,2112 so với 0,2050, vượt khoảng 0,006). Số batch gốc cần xem lại vì vậy vẫn là 1/6, chỉ đổi batch bị gắn cờ (Bảng~\ref{tab:driftcmp}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Điểm SHAP của sáu batch gốc ở bản 09 (ngưỡng 0,2871) và 09b (ngưỡng 0,2050)}
+\label{tab:driftcmp}
+\begin{tabular}{@{}rrcrcr@{}}
+\toprule
+Batch & Điểm 09 & Cảnh báo 09 & Điểm 09b & Cảnh báo 09b & KS lớn nhất \\
+\midrule
+1 & 0,2563 & không & 0,2112 & có & 0,0265 \\
+2 & 0,2082 & không & 0,1313 & không & 0,0300 \\
+3 & 0,2757 & không & 0,1064 & không & 0,0420 \\
+4 & 0,2488 & không & 0,1467 & không & 0,0440 \\
+5 & 0,2473 & không & 0,1584 & không & 0,0380 \\
+6 & 0,3756 & có & 0,1682 & không & 0,0450 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Không nên gọi 1/6 là tỷ lệ báo động giả đã xác nhận: các batch gốc chỉ là đối chứng không can thiệp, chưa được kiểm chứng là không trôi so với tham chiếu, và mẫu chỉ có sáu batch. Cũng không nên đọc việc batch 6 hết cảnh báo là bản 09b ổn định hơn, vì số batch hiệu chỉnh, số mẫu SHAP và phương sai tham chiếu thay đổi đồng thời, và 09b là bước tinh chỉnh sau khi đã xem kết quả 09, không phải đánh giá xác nhận. Phân tích hậu kiểm cho thấy tỷ lệ Benign của batch 6 (93,20\%) gần với toàn validation (93,43\%); các cặp (đặc trưng, lớp) biến động mạnh nhất đều thuộc lớp hiếm, như \feat{MIN\_IP\_PKT\_LEN} với Analysis (2,52) ở batch 6 và \feat{ICMP\_IPV4\_TYPE} với Worms (2,19) ở batch 1. Với batch 6 chỉ có một mẫu Worms và năm mẫu Analysis, điều này phù hợp với giả thuyết rằng phương sai SHAP của lớp hiếm dao động mạnh theo mẫu, nhưng chưa chứng minh được nguyên nhân cảnh báo.
+
+\subsection{Dịch chuyển nhỏ trên batch mới}
+Để thử độ nhạy, một thí nghiệm bổ sung dùng sáu batch validation mới (không trùng các batch giám sát trước) và dịch chuyển cùng ba đặc trưng với biên độ 0, 0,01, 0,03 và 0,05, giữ nguyên mô hình, tham chiếu và ngưỡng 0,2050. Các batch này vẫn thuộc validation đã dùng để đánh giá mô hình, nên chưa phải đánh giá trên tập test.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Cảnh báo và hiệu năng theo biên độ dịch chuyển trên sáu batch mới}
+\label{tab:driftlight}
+\begin{tabular}{@{}rccccc@{}}
+\toprule
+Dịch chuyển & KS & Phương sai SHAP & OR & Accuracy TB & Macro-F1 TB \\
+\midrule
+0,00 & 0/6 & 0/6 & 0/6 & 0,9809 & 0,6078 \\
+0,01 & 6/6 & 0/6 & 6/6 & 0,9790 & 0,5561 \\
+0,03 & 6/6 & 1/6 & 6/6 & 0,9691 & 0,4752 \\
+0,05 & 6/6 & 2/6 & 6/6 & 0,9692 & 0,4764 \\
+\bottomrule
+\end{tabular}
+\tablenote{Số batch bị cảnh báo trên 6 batch; Accuracy và Macro-F1 là trung bình số học trên các batch. Macro-F1 theo batch tính cố định trên 10 lớp nên không bằng Macro-F1 toàn validation.}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{drift_detection.pdf}
+\caption{Số batch bị cảnh báo theo từng bộ phát hiện (trái) và Macro-F1 trung bình theo batch (phải) ở các kịch bản dịch chuyển}
+\label{fig:drift}
+\end{figure}
+
+Ở mức không can thiệp, cả hai bộ phát hiện đều không cảnh báo batch nào. KS phát hiện 6/6 batch ở cả ba biên độ, nhưng ngay ở dịch chuyển 0,01 thống kê KS lớn nhất đã khoảng 0,93, nên một dịch chuyển nhỏ về giá trị chuẩn hóa không đồng nghĩa với drift nhẹ về phân phối; một giả thuyết là nhiều luồng chia sẻ cùng giá trị rời rạc (ví dụ TTL), nên cộng một đoạn nhỏ cũng đổi vị trí của cả cụm giá trị, nhưng giả thuyết này chưa được kiểm tra. Ngược lại, phương sai SHAP chỉ cảnh báo 0/6, 1/6 và 2/6 batch ở ba biên độ trong khi Macro-F1 trung bình giảm từ 0,6078 xuống 0,5561, 0,4752 và 0,4764. Detector phương sai SHAP với cấu hình này vì vậy có thể không cảnh báo dù hiệu năng đã suy giảm, và không vượt ngưỡng không chứng minh mô hình còn ổn định. Kết hợp OR cho quyết định giống hệt KS ở mọi batch của thí nghiệm này, nên chưa thấy lợi ích phát hiện bổ sung từ SHAP. Macro-F1 cũng không giảm đơn điệu theo biên độ (0,4764 ở 0,05 cao hơn 0,4752 ở 0,03); đây là kết quả thực nghiệm được giữ nguyên.
+
+\subsection{Giới hạn}
+\begin{itemize}
+  \item Các batch được xáo trộn từ validation, không phải chuỗi thời gian; dịch chuyển là nhiễu tổng hợp trên thang chuẩn hóa chứ không phải lưu lượng mạng hợp lệ.
+  \item Tham chiếu và hiệu chỉnh đều lấy từ tập huấn luyện mà mô hình đã học; ngưỡng SHAP là ngưỡng heuristic từ 30 batch và một hạt giống, chưa xác lập tỷ lệ báo động giả.
+  \item Cảnh báo trôi dữ liệu hay trôi SHAP không chứng minh concept drift và không đủ để tự động huấn luyện lại.
+  \item Các đặc trưng có nhiều giá trị rời rạc và trùng lặp nên p-value của KS chỉ là chỉ báo xấp xỉ; phương pháp Holm không sửa các giả định của KS và chỉ kiểm soát lỗi trong từng batch, không trên cả chuỗi batch.
+  \item Chưa thử dịch chuyển chỉ một phần dòng trong batch (chẳng hạn 5\%, 10\% hay 20\%), là kịch bản gần hơn với drift từ từ.
+\end{itemize}
+
+
+
+\reportchapter{Kết luận, hạn chế và hướng tiếp theo}\label{ch:concl}
+\subsection{Tổng hợp kết quả chính}
+\begin{table}[htbp]
+\centering\small
+\caption{Tổng hợp kết quả theo notebook}
+\label{tab:summary}
+\begin{tabular}{@{}p{1.7cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{7.0cm}@{}}
+\toprule
+Notebook & Câu hỏi & Kết quả chính \\
+\midrule
+01, 02 & Dữ liệu có sạch và cân bằng không? & Thiếu giá trị chỉ ở hai cột (3,56\% và 5,84\%); UNSW 93,65\% Benign, BoT-IoT 98,31\% Attack; lấy mẫu thích nghi còn 800.469 dòng UNSW \\
+03 & Chọn 20 đặc trưng nào cho UNSW? & $K=20$ cho Macro-F1 CV cao nhất, 0,6491 (SD 0,0078); chưa bão hòa ở $K\le20$ \\
+03c & Danh sách đó có chuyển sang BoT-IoT không? & $K=20$ đạt 0,9206 nhưng $K\ge10$ không khác biệt rõ; chỉ trùng 9/20 với UNSW \\
+03b & Tomek + SMOTE có giúp lớp hiếm ToN-IoT không? & Không: Macro-F1 0,8727 so với 0,8763 của train gốc, trong nhiễu \\
+04, 04b & Tinh chỉnh giúp được bao nhiêu? & Macro-F1 validation 0,5228 $\to$ 0,6554; Backdoor và DoS vẫn yếu (Recall khoảng 11\% và 24\%) \\
+05 & Mô hình dựa vào đặc trưng nào? & \feat{MIN\_TTL} (2,24), \feat{MAX\_TTL} (1,01), \feat{MIN\_IP\_PKT\_LEN} (0,60) chi phối \\
+07 & LR có bắt thêm tấn công không? & Không: $F_1$ 0,9970 so với 0,9997; báo động giả tăng 21 lần khi dùng OR \\
+06 & Nhiễu 1\% trên 5 đặc trưng ảnh hưởng thế nào? & Macro-F1 0,6497 $\to$ 0,1647; khoảng 44\% tấn công bị đoán là Benign \\
+10 & Dùng được trên miền khác không? & Recall Attack 100,00\% $\to$ 18,37\% (BoT-IoT) và 54,15\% (ToN-IoT) \\
+08 & DP làm giảm hiệu năng LR bao nhiêu? & $\varepsilon\ge0{,}5$: dự đoán không đổi; $\varepsilon=0{,}1$: Recall 99,95\% $\to$ 98,90\% (87 tấn công bị bỏ sót, so với 4) \\
+09, 09b & Phát hiện trôi dữ liệu thế nào? & KS phát hiện 6/6 batch ở mọi biên độ thử; phương sai SHAP chỉ 0--2/6 ở biên độ nhỏ dù Macro-F1 giảm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Đọc xuyên suốt các kết quả, có một mạch chung. Mô hình rất mạnh trong miền đã huấn luyện (Recall 100,00\% và một báo động giả trên UNSW test) vì nó học được vài đặc trưng thấp chiều, chủ yếu TTL và độ dài gói tối thiểu (Chương~\ref{ch:xai}). Chính sự dựa dẫm đó làm mô hình thiếu ổn định khi điều kiện đầu vào thay đổi, dù thay đổi là nhiễu nhỏ trên vài đặc trưng (Chương~\ref{ch:robust}) hay chuyển sang một bộ dữ liệu khác, và làm cho cả lớp cảnh báo LR, vốn cũng dựa vào TTL, không đem lại thêm khả năng phát hiện. Hai kết quả còn lại ít tiêu cực hơn: riêng tư vi phân áp dụng cho một mô hình tuyến tính nhỏ gần như không làm giảm hiệu năng ở $\varepsilon\ge0{,}5$ (Chương~\ref{ch:dp}), và kiểm định KS là công cụ giám sát nhạy với dịch chuyển phân phối, trong khi phương sai SHAP thì không đủ (Chương~\ref{ch:drift}).
+
+\subsection{Hạn chế}
+\begin{itemize}
+  \item Một hạt giống và một lần chạy cho mỗi thí nghiệm; chưa có khoảng tin cậy cho notebook 06, 08, 09 và 10, và chênh lệch giữa $K=10$, 15, 20 ở 03c cùng cỡ với độ lệch chuẩn giữa các fold.
+  \item Hai tệp mô hình LightGBM khác nhau được dùng ở các notebook khác nhau (mục~\ref{sec:artifacts}); chưa có một bộ số liệu cho cùng một mô hình trên toàn đường ống. Quy trình tinh chỉnh của mô hình 06/10 không được lưu trong kho mã.
+  \item Chọn đặc trưng ở 03 và 03c dùng Random Forest, còn mô hình chính là LightGBM; danh sách UNSW chưa được thử trực tiếp trên BoT-IoT (mục~\ref{sec:03c}).
+  \item UNSW-NB15 và ToN-IoT được lấy mẫu xuống khoảng 800.000 dòng, nên tỷ lệ lớp ở validation và test là tỷ lệ sau lấy mẫu; lớp \feat{mitm} của ToN-IoT chỉ còn khoảng 545 dòng.
+  \item Nhiễu ở 06 tác động trên thang chuẩn hóa, dùng nhãn thật và chưa kiểm tra tính khả thi của giá trị mới; ma trận nhầm lẫn sau nhiễu chưa được in nên tỷ lệ tấn công bị đoán là Benign (Bảng~\ref{tab:leak}) là giá trị suy ra.
+  \item Notebook 10 dùng một ngưỡng cố định và chưa tách kết quả theo loại tấn công ở hai miền đích.
+  \item DP chỉ áp dụng cho bước huấn luyện của một LR năm đặc trưng, đo trên validation; các giới hạn chi tiết ở mục~\ref{sec:dplimits}.
+  \item Phần giám sát trôi dữ liệu dùng batch xáo trộn và dịch chuyển tổng hợp, chưa có dữ liệu theo thời gian; 09b là tinh chỉnh sau khi đã xem kết quả 09.
+\end{itemize}
+
+\subsection{Việc cần làm tiếp}\label{sec:next}
+\begin{enumerate}
+  \item Thống nhất một tệp mô hình duy nhất và chạy lại notebook 05, 06, 07, 09 và 10 trên cùng tệp đó; ghi lại quy trình tinh chỉnh của mô hình được chọn.
+  \item Huấn luyện Random Forest trên BoT-IoT bằng danh sách top-20 của UNSW và so sánh với danh sách riêng, trên cùng các fold, để kiểm tra điều Bảng~\ref{tab:top20} gợi ý; thử $K>20$ trên UNSW.
+  \item Thêm ma trận nhầm lẫn và tỷ lệ phát hiện nhị phân sau nhiễu vào notebook 06; chạy lặp nhiều hạt giống; thử bỏ nhóm đặc trưng TTL để kiểm chứng giả thuyết ở mục~\ref{sec:noise}; thử huấn luyện đối kháng hoặc chuẩn hóa miền như hai bài báo về chuyển miền gợi ý \cite{layeghy,cantone}.
+  \item Ở notebook 10, báo cáo Recall theo loại tấn công trên BoT-IoT và ToN-IoT, và quét ngưỡng để xem Recall có hồi phục ở ToN-IoT hay không (cần tách tập chọn ngưỡng khỏi tập đánh giá).
+  \item Lặp thí nghiệm DP với nhiều hạt giống, chạy trên tập test và thử DP cho mô hình nhiều tham số hơn (ví dụ LR trên 20 đặc trưng); thêm đánh giá rò rỉ riêng tư như suy luận thành viên nếu cần kết luận về mức bảo vệ thực tế.
+  \item Thử dịch chuyển trên một tỷ lệ nhỏ dòng trong batch và dữ liệu có thứ tự thời gian cho phần giám sát; xem xét phát hiện trôi bằng độ lệch của chính điểm dự đoán thay vì chỉ phương sai SHAP.
+\end{enumerate}
+
+
+
+%% ======================================================================
+\clearpage
+\section*{PHỤ LỤC A. CÁCH TÁI LẬP KẾT QUẢ}
+\addcontentsline{toc}{section}{Phụ lục A. Cách tái lập kết quả}
+{\footnotesize
+\begin{longtable}{@{}p{1.7cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{7.6cm}@{}}
+\caption{Notebook, đầu vào và tệp kết quả được dùng trong báo cáo}\label{tab:repro}\\
+\toprule
+Notebook & Đầu vào chính & Tệp kết quả \\
+\midrule
+\endfirsthead
+\toprule
+Notebook & Đầu vào chính & Tệp kết quả \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+01 & Ba bộ dữ liệu NetFlow v3 (mẫu 20\% hoặc 300.000 dòng) & \feat{*\_data\_quality.csv}, \feat{*\_class\_distribution.csv}, \feat{*\_high\_corr\_pairs.csv}, \feat{*\_correlation\_matrix.csv} \\
+02 & Ba bộ dữ liệu thô; hạt giống 42; mục tiêu 800.000 dòng, ngưỡng giữ nguyên 3.000 & \feat{unsw\_adaptive\_sampling\_plan.csv}, \feat{unsw\_adaptive\_sample\_counts.csv}, \feat{toniot\_adaptive\_sampling\_plan.csv}; \feat{unsw\_\{train,val,test\}.parquet}, \feat{toniot\_\{train,val,test\}.parquet} \\
+03 & \feat{unsw\_train.parquet}; hạt giống 42 & \feat{unsw\_shap\_feature\_ranking.csv}, \feat{unsw\_topk\_cv\_results.csv} \\
+03b & \feat{toniot\_train/\allowbreak val/\allowbreak test.parquet} & \feat{toniot\_resampling\_summary.csv}, \feat{toniot\_resampling\_seed\_stability\_v2.csv} \\
+03c & \feat{NF-BoT-IoT-\allowbreak v3-final.csv}; hạt giống 42 & \feat{botiot\_shap\_feature\_ranking.csv}, \feat{botiot\_topk\_cv\_results.csv}, \feat{botiot\_unsw\_topk\_overlap.csv} \\
+04, 04b & \feat{unsw\_train.parquet}, \feat{unsw\_val.parquet}; hạt giống 42 & \feat{unsw\_lgbm\_baseline\_*.csv}, \feat{unsw\_lgbm\_optuna\_*.csv}, \feat{unsw\_optuna\_trials.csv}, \feat{unsw\_lgbm\_best\_params.json} \\
+05 & \feat{unsw\_val.parquet}; \feat{unsw\_lgbm\_optuna.joblib} & \feat{unsw\_shap\_global\_optuna.csv}, \feat{unsw\_shap\_top5\_per\_class.csv}, \feat{unsw\_shap\_rf\_vs\_lgbm.csv} \\
+06 & \feat{unsw\_val.parquet}; \feat{unsw\_lgbm\_optuna\_phong.joblib}; \feat{unsw\_shap\_global\_optuna.csv} & \feat{unsw\_fgsm\_clean\_per\_class.csv}, \feat{unsw\_shap\_guided\_robustness\_overall.csv}, \feat{unsw\_shap\_guided\_robustness\_per\_class.csv} \\
+07 & \feat{unsw\_lgbm\_optuna.joblib}; \feat{unsw\_shap\_global\_optuna.csv} & \feat{unsw\_alert\_detectors\_val.csv}, \feat{unsw\_alert\_severity\_val.csv}, \feat{unsw\_alert\_top\_features\_val.csv}, \feat{unsw\_alert\_config.json} \\
+08 & \feat{unsw\_train.parquet}, \feat{unsw\_val.parquet}, \feat{unsw\_alert\_config.json}; commit da5e98f; hạt giống 42 & \feat{unsw\_dp\_lr\_utility.csv}, \feat{unsw\_attack\_mapping.json} \\
+09, 09b & \feat{unsw\_lgbm\_optuna.joblib}; \feat{unsw\_train.parquet}, \feat{unsw\_val.parquet} & \feat{outputs/drift\_refinement/tables/*}, \feat{outputs/drift\_refinement/confirmation/*}, \feat{unsw\_drift\_*.csv} (bản 09) \\
+10 & \feat{NF-BoT-IoT-\allowbreak v3-final.csv}; \feat{dedup.\allowbreak parquet}; \feat{unsw\_test.\allowbreak parquet}; \feat{unsw\_preprocessor.\allowbreak joblib} & \feat{unsw\_cross\_dataset\_binary\_comparison.csv}, \feat{unsw\_to\_toniot\_confusion\_matrix.csv}, \feat{unsw\_to\_toniot\_pca\_kde.png} \\
+\end{longtable}
+}
+\tablenote{Hình trong báo cáo được sinh từ các tệp CSV trên bằng \feat{make\_assets.py}; các bảng số liệu được nhúng từ cùng các tệp CSV đó. Bảng DP được đọc từ \feat{git show da5e98f:outputs/tables/unsw\_dp\_lr\_utility.csv} và lưu thêm dưới tên \feat{unsw\_dp\_lr\_utility\_da5e98f.csv} cạnh báo cáo. Mô hình 04b là \feat{unsw\_lgbm\_optuna.joblib} (SHA-256 bắt đầu bằng \feat{ce5f6e2b}); mô hình 06/10 là \feat{unsw\_lgbm\_optuna\_phong.joblib} (SHA-256 bắt đầu bằng \feat{fb64a47f}).}
+
+
+
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\begin{thebibliography}{99}
+\bibitem{repp} \emph{Robust Explainable Privacy-Preserving (REPP) intrusion-detection system}, AECE 2025 (bài báo kiến trúc chính của dự án; thông tin xuất bản đầy đủ lấy theo README của kho mã).
+\bibitem{uq} The University of Queensland, \emph{ML-Based NIDS Datasets}.
+\url{https://staff.itee.uq.edu.au/marius/NIDS_datasets/}
+\bibitem{sarhan} M. Sarhan, S. Layeghy và M. Portmann, \emph{Towards a Standard Feature Set for Network Intrusion Detection System Datasets}, Mobile Networks and Applications, 27, 2022.
+\bibitem{layeghy} S. Layeghy, M. Baktashmotlagh và M. Portmann, \emph{DI-NIDS: Domain Invariant Network Intrusion Detection System}, arXiv:2210.08252, 2022.
+\bibitem{cantone} M. Cantone, C. Marrocco và A. Bria, \emph{On the Cross-Dataset Generalization of Machine Learning for Network Intrusion Detection}, arXiv:2402.10974, 2024.
+\bibitem{shap} S. M. Lundberg và S.-I. Lee, \emph{A Unified Approach to Interpreting Model Predictions}, NeurIPS, 2017.
+\url{https://arxiv.org/abs/1705.07874}
+\bibitem{treeshap} S. M. Lundberg và cộng sự, \emph{From local explanations to global understanding with explainable AI for trees}, Nature Machine Intelligence, 2(1), 2020.
+\bibitem{lgbm} G. Ke và cộng sự, \emph{LightGBM: A Highly Efficient Gradient Boosting Decision Tree}, NeurIPS, 2017.
+\href{https://papers.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html}{Bài báo}
+\bibitem{optuna} T. Akiba, S. Sano, T. Yanase, T. Ohta và M. Koyama, \emph{Optuna: A Next-generation Hyperparameter Optimization Framework}, KDD, 2019.
+\url{https://arxiv.org/abs/1907.10902}
+\bibitem{breiman} L. Breiman, \emph{Random Forests}, Machine Learning, 45(1), 2001.
+\bibitem{tomek} I. Tomek, \emph{Two Modifications of CNN}, IEEE Transactions on Systems, Man, and Cybernetics, 6(11), 1976.
+\bibitem{smote} N. V. Chawla, K. W. Bowyer, L. O. Hall và W. P. Kegelmeyer, \emph{SMOTE: Synthetic Minority Over-sampling Technique}, Journal of Artificial Intelligence Research, 16, 2002.
+\bibitem{holm} S. Holm, \emph{A Simple Sequentially Rejective Multiple Test Procedure}, Scandinavian Journal of Statistics, 6(2), 1979.
+\bibitem{dwork} C. Dwork và A. Roth, \emph{The Algorithmic Foundations of Differential Privacy}, Foundations and Trends in Theoretical Computer Science, 9(3--4), 2014.
+\bibitem{chaudhuri} K. Chaudhuri, C. Monteleoni và A. D. Sarwate, \emph{Differentially Private Empirical Risk Minimization}, Journal of Machine Learning Research, 12, 2011.
+\bibitem{diffprivlib} N. Holohan, S. Braghin, P. Mac Aonghusa và K. Levacher, \emph{Diffprivlib: The IBM Differential Privacy Library}, 2019.
+\url{https://arxiv.org/abs/1907.02444}
+\bibitem{nbrepo} Dự án NIDS, kho mã tại commit 753dfaf.
+\url{https://github.com/0Hai0Linh0/NIDS/tree/753dfaf755464f104b22bcd4d5f1fac87245c5f9}
+\bibitem{nb01} Dự án NIDS, notebook 01.
+\href{\repo/notebooks/01_eda.ipynb}{Notebook}.
+\bibitem{nb02} Dự án NIDS, notebook 02.
+\href{\repo/notebooks/02_preprocessing_sampling.ipynb}{Notebook} và
+\href{\repo/outputs/tables/toniot_adaptive_sampling_plan.csv}{kế hoạch lấy mẫu ToN-IoT}.
+\bibitem{nb03a} Dự án NIDS, notebook 03.
+\href{\repo/notebooks/03_feature_selection.ipynb}{Notebook} và
+\href{\repo/outputs/tables/unsw_topk_cv_results.csv}{kết quả CV}.
+\bibitem{nb03b} Dự án NIDS, notebook 03b.
+\href{\repo/notebooks/03b_resampling_tomek_smote.ipynb}{Notebook} và
+\href{\repo/outputs/tables/toniot_resampling_seed_stability_v2.csv}{bảng ổn định theo hạt giống}.
+\bibitem{nb03c} Dự án NIDS, notebook 03c.
+\href{\repo/notebooks/03c_feature_selection_botiot.ipynb}{Notebook} và
+\href{\repo/outputs/tables/botiot_shap_feature_ranking.csv}{xếp hạng SHAP},
+\href{\repo/outputs/tables/botiot_topk_cv_results.csv}{kết quả CV},
+\href{\repo/outputs/tables/botiot_unsw_topk_overlap.csv}{độ trùng với UNSW}.
+\bibitem{nb04} Dự án NIDS, notebook 04 và 04b.
+\href{\repo/notebooks/04_model_lightgbm_optuna.ipynb}{Notebook 04} và
+\href{\repo/notebooks/04b_optuna_tuning_unsw.ipynb}{notebook 04b}.
+\bibitem{nb05} Dự án NIDS, notebook 05.
+\href{\repo/notebooks/05_shap_explainability.ipynb}{Notebook} và
+\href{\repo/outputs/tables/unsw_shap_global_optuna.csv}{bảng SHAP toàn cục}.
+\bibitem{nb06} Dự án NIDS, notebook 06.
+\href{\repo/notebooks/06_adversarial_fgsm.ipynb}{Notebook} và
+\href{\repo/outputs/tables/unsw_shap_guided_robustness_per_class.csv}{bảng kết quả theo lớp}.
+\bibitem{nb07} Dự án NIDS, notebook 07.
+\href{\repo/notebooks/07_alert_layer_logreg.ipynb}{Notebook} và
+\href{\repo/outputs/tables/unsw_alert_detectors_val.csv}{bảng bộ phát hiện}.
+\bibitem{nb08} Dự án NIDS, notebook 08 (commit da5e98f).
+\href{https://github.com/0Hai0Linh0/NIDS/blob/da5e98f/notebooks/08_differential_privacy.ipynb}{Notebook} và
+\href{https://github.com/0Hai0Linh0/NIDS/blob/da5e98f/outputs/tables/unsw_dp_lr_utility.csv}{bảng kết quả DP}.
+\bibitem{nb09} Dự án NIDS, notebook 09.
+\href{\repo/notebooks/09_drift_monitoring.ipynb}{Notebook}.
+\bibitem{nb09b} Dự án NIDS, notebook 09b.
+\href{\repo/notebooks/09b_drift_monitoring_refinement.ipynb}{Notebook} và
+\href{\repo/outputs/drift_refinement/confirmation/unsw_drift_light_shift_report.csv}{báo cáo dịch chuyển nhỏ}.
+\bibitem{nb10} Dự án NIDS, notebook 10.
+\href{\repo/notebooks/10_cross_dataset_eval.ipynb}{Notebook} và
+\href{\repo/outputs/tables/unsw_cross_dataset_binary_comparison.csv}{bảng đánh giá chéo}.
+\end{thebibliography}
+
+\noindent Bố cục chuyển thể từ \emph{Graduation Thesis Template (ENG VER)} của Trang Nguyen Minh và Hanh Nguyen Hong theo giấy phép CC BY 4.0. \href{https://www.overleaf.com/latex/templates/graduation-thesis-template-eng-ver/hbnynvndycyr}{Mẫu Overleaf}.
+\end{document}
