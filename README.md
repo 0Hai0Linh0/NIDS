@@ -135,15 +135,22 @@ Chọn **K = 20** theo Macro-F1 trung bình cao nhất trong bốn cấu hình. 
 | BoT-IoT | 1.568.212 | 19,58% | 99,10% | 18,37% | 30,99% | 98,50% |
 | ToN-IoT | 7.508.008 | 68,52% | 91,01% | 54,15% | 67,90% | 84,54% |
 
-### Kết quả chờ tổng hợp
+### Tổng hợp mô hình chính (UNSW-NB15, một hạt giống)
 
 | Thí nghiệm | Accuracy | Macro-F1 | Ghi chú |
-|---|---|---|---|
-| LightGBM — toàn bộ đặc trưng | | | |
-| LightGBM — top-K đặc trưng (SHAP) | | | |
-| Với Differential Privacy (ε = 0.1 → 5.0) | | | |
+|---|---:|---:|---|
+| LightGBM, toàn bộ 48 đặc trưng | chưa chạy | chưa chạy | Chưa có thí nghiệm này trong repo |
+| LightGBM baseline, top-20 đặc trưng (SHAP) | 97,57% | 0,5228 | Tập validation |
+| LightGBM + Optuna, top-20 đặc trưng (SHAP) | 98,21% | 0,6554 | Tập validation, notebook 04b |
+| LightGBM + Optuna, top-20, CV 5 fold | 98,14% ± 0,01 | 0,6335 ± 0,0080 | Notebook 04b |
 
----
+Differential Privacy áp dụng cho Logistic Regression nhị phân 5 đặc trưng (notebook 08), không phải cho LightGBM. Số liệu trên tập validation, một hạt giống, ngưỡng 0,5.
+
+| Mô hình | Accuracy | F1 (lớp Attack) | Ghi chú |
+|---|---:|---:|---|
+| LR thường (không DP) | 99,96% | 0,9970 | Baseline |
+| DP-LR, ε = 0,1 | 99,89% | 0,9917 | 83 dự đoán khác baseline |
+| DP-LR, ε = 0,5; 1; 2; 5 | 99,96% | 0,9970 | Dự đoán không đổi so với baseline |
 
 ## 7. Phân công
 
