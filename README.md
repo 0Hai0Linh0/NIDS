@@ -99,15 +99,49 @@ Mọi notebook đều import hàm dùng chung từ `scripts/common.py` — khôn
 
 ---
 
-## 6. Kết quả (điền sau khi chạy xong)
+## 6. Kết quả
+
+### Feature selection BoT-IoT
+
+[Notebook 03c](notebooks/03c_feature_selection_botiot.ipynb) xếp hạng đặc trưng bằng Random Forest và TreeSHAP trên 20% dữ liệu, rồi so sánh các giá trị K bằng CV phân tầng 5 fold trên 80% còn lại.
+
+| K | Macro-F1 CV (trung bình ± SD) | F1 Theft trung bình | Trùng top-K UNSW |
+|---:|---:|---:|---:|
+| 5 | 0,8393 ± 0,0411 | 0,6275 | 0/5 |
+| 10 | 0,9170 ± 0,0032 | 0,9607 | 1/10 |
+| 15 | 0,9179 ± 0,0038 | 0,9728 | 4/15 |
+| **20** | **0,9206 ± 0,0030** | 0,9688 | 9/20 |
+
+Chọn **K = 20** theo Macro-F1 trung bình cao nhất trong bốn cấu hình. K = 15 có F1 Theft cao nhất. [Xếp hạng SHAP](outputs/tables/botiot_shap_feature_ranking.csv) · [Kết quả CV](outputs/tables/botiot_topk_cv_results.csv) · [Độ trùng với UNSW](outputs/tables/botiot_unsw_topk_overlap.csv)
+
+### Robustness trên UNSW validation
+
+[Notebook 06](notebooks/06_adversarial_fgsm.ipynb) đánh giá SHAP-guided perturbation trên 120.070 mẫu validation với LightGBM Optuna của Phong (SHA-256 bắt đầu bằng `fb64a47f`). [Kết quả tổng hợp](outputs/tables/unsw_shap_guided_robustness_overall.csv)
+
+| ε | Accuracy | Macro-F1 |
+|---:|---:|---:|
+| 0 (dữ liệu sạch) | 98,21% | 0,6497 |
+| 0,01 | 93,98% | 0,1647 |
+| 0,05 | 93,80% | 0,1204 |
+| 0,10 | 93,75% | 0,1165 |
+
+### Đánh giá nhị phân UNSW → BoT-IoT và ToN-IoT
+
+[Notebook 10](notebooks/10_cross_dataset_eval.ipynb) dùng cùng model Phong, bộ tiền xử lý UNSW và ngưỡng Attack 0,5. Precision, Recall và F1 trong bảng được tính cho lớp Attack. AP là Average Precision. [Bảng tổng hợp](outputs/tables/unsw_cross_dataset_binary_comparison.csv) · [Ma trận nhầm lẫn ToN-IoT](outputs/tables/unsw_to_toniot_confusion_matrix.csv)
+
+| Tập đánh giá | Số mẫu | Accuracy | Precision | Recall | F1 | AP |
+|---|---:|---:|---:|---:|---:|---:|
+| UNSW test | 120.071 | 100,00% | 99,99% | 100,00% | 99,99% | 100,00% |
+| BoT-IoT | 1.568.212 | 19,58% | 99,10% | 18,37% | 30,99% | 98,50% |
+| ToN-IoT | 7.508.008 | 68,52% | 91,01% | 54,15% | 67,90% | 84,54% |
+
+### Kết quả chờ tổng hợp
 
 | Thí nghiệm | Accuracy | Macro-F1 | Ghi chú |
 |---|---|---|---|
 | LightGBM — toàn bộ đặc trưng | | | |
 | LightGBM — top-K đặc trưng (SHAP) | | | |
-| Dưới tấn công FGSM (ε = 0.01 / 0.05 / 0.1) | | | |
 | Với Differential Privacy (ε = 0.1 → 5.0) | | | |
-| Cross-dataset (train UNSW → test BoT-IoT / ToN-IoT) | | | |
 
 ---
 

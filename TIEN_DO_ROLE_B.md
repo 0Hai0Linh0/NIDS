@@ -8,14 +8,14 @@ Cập nhật theo file/output hiện có; không thay thế xác nhận tái ch�
 | Review preprocessing, unit test | tests/test_common.py; người dùng xác nhận 6/6 pass | Đã kiểm tra |
 | Adaptive sampling ToN-IoT | 02, train/val/test và sampling plan | Có kết quả; người dùng kiểm tra schema/NaN/inf |
 | Tomek + SMOTE | 03b, seed_stability_v2 | Có kết quả âm: macro-F1 gốc 0,8763, Tomek+SMOTE 0,8727 |
-| Kiểm tra feature selection BoT-IoT | Chưa thấy bảng top-K riêng | Còn thiếu; cần thống nhất với A mục tiêu so sánh, cách chọn K và pipeline BoT-IoT |
+| Kiểm tra feature selection BoT-IoT | [Notebook 03c](notebooks/03c_feature_selection_botiot.ipynb) | Đã đối chiếu ba bảng và chốt K = 20 theo Macro-F1 trung bình |
 | Optuna UNSW | 04b, 50 trials, model, CV | Có kết quả; model được người dùng xác nhận chạy đúng validation |
 | SHAP global | 05, global ranking và hình | Có kết quả |
 | Alert LR | 07, config/model/bảng val và test | Có kết quả; OR chưa cho thấy lợi ích phát hiện bổ sung |
-| Drift KS + SHAP | 09, 09b, output chính và confirmation | Có kết quả mô phỏng, đã ghi giới hạn; cell hậu kiểm batch 1 mới thêm chưa chạy |
-| Review robustness của A | 06 và trao đổi review | Cần A chốt: khác biệt clean artifact và tên SHAP-guided perturbation so với FGSM |
+| Drift KS + SHAP | 09, 09b, output chính và confirmation | Có kết quả mô phỏng, đã ghi giới hạn; đã hậu kiểm batch 1, giữ nguyên ngưỡng |
+| Review robustness của A | [Notebook 06](notebooks/06_adversarial_fgsm.ipynb) và [bảng tổng hợp](outputs/tables/unsw_shap_guided_robustness_overall.csv) | Đã chạy lại với model Phong và đối chiếu kết quả validation |
 | Review DP của A | 08 và trao đổi review | Cần A phối hợp: baseline LR cùng cấu hình/ngưỡng, phạm vi DP, môi trường tái lập |
-| Cross-dataset UNSW → ToN-IoT | 10 | Chưa làm; tùy chọn, chờ xác nhận chuyển giai đoạn |
+| Cross-dataset UNSW → BoT-IoT và ToN-IoT | [Notebook 10](notebooks/10_cross_dataset_eval.ipynb) và [bảng tổng hợp](outputs/tables/unsw_cross_dataset_binary_comparison.csv) | Đã chạy lại từ đầu với model Phong và đối chiếu kết quả |
 | Tích hợp và báo cáo | README còn thiếu bảng tổng kết | Chưa hoàn tất; chờ xác nhận chuyển giai đoạn |
 
 ## Giai đoạn đang chốt: Drift
@@ -25,22 +25,59 @@ Cập nhật theo file/output hiện có; không thay thế xác nhận tái ch�
 - KS phát hiện mọi batch bị can thiệp; phương sai SHAP bỏ sót nhiều trường hợp suy giảm metric.
 - Shift +0,01 vẫn có max KS xấp xỉ 0,93: không gọi là drift nhẹ về phân phối.
 - OR không có lợi ích phát hiện bổ sung trong các kịch bản hiện có.
-- Phần drift không bị chặn bởi A. Người dùng tự chạy cell hậu kiểm batch 1 cuối 09b và lưu output nếu cần hoàn chỉnh phần hậu kiểm.
+- Phần drift không bị chặn bởi A. Cell hậu kiểm batch 1 đã có output và nhận xét trong 09b.
 - Không đổi ngưỡng theo validation; không dùng test hay tự retrain.
+
+## Kết quả feature selection BoT-IoT
+
+Notebook 03c dùng Random Forest và TreeSHAP để xếp hạng 48 đặc trưng trên 20% dữ liệu BoT-IoT, với SHAP tính trên 3.000 mẫu phân tầng. Trên 80% dữ liệu còn lại, notebook so sánh bốn giá trị K bằng CV phân tầng 5 fold. Bộ tiền xử lý được fit trên phần huấn luyện của từng fold. [Bảng xếp hạng SHAP](outputs/tables/botiot_shap_feature_ranking.csv)
+
+| K | Macro-F1 CV (trung bình ± SD) | F1 Theft trung bình | Số đặc trưng trùng top-K UNSW |
+|---:|---:|---:|---:|
+| 5 | 0,8393 ± 0,0411 | 0,6275 | 0/5 |
+| 10 | 0,9170 ± 0,0032 | 0,9607 | 1/10 |
+| 15 | 0,9179 ± 0,0038 | 0,9728 | 4/15 |
+| 20 | 0,9206 ± 0,0030 | 0,9688 | 9/20 |
+
+**Chốt K = 20 cho thí nghiệm 03c** vì cấu hình này có Macro-F1 trung bình cao nhất trong bốn cấu hình đã thử. K = 15 có F1 Theft cao nhất và Macro-F1 thấp hơn K = 20 khoảng 0,0028. Các số liệu dùng để chọn K trong CV, còn hiệu năng trên tập test độc lập chưa được đánh giá. [Bảng top-K CV](outputs/tables/botiot_topk_cv_results.csv)
+
+Hai danh sách top 20 trùng 9/20 đặc trưng. Đây là mức trùng của hai bảng xếp hạng theo giao thức hiện có. Hiệu năng khi dùng trực tiếp top-K của UNSW trên BoT-IoT là một câu hỏi thực nghiệm riêng. [Bảng overlap với UNSW](outputs/tables/botiot_unsw_topk_overlap.csv)
+
+## Kết quả robustness với model Phong
+
+Notebook 06 đánh giá SHAP-guided perturbation trên 120.070 mẫu UNSW validation bằng cùng artifact LightGBM Optuna của Phong như notebook 10 (SHA-256 bắt đầu bằng `fb64a47f`). Lần chạy dùng lại danh sách 5 đặc trưng SHAP từ notebook 05.
+
+| ε | Accuracy | Macro-F1 |
+|---:|---:|---:|
+| 0 | 98,21% | 0,6497 |
+| 0,01 | 93,98% | 0,1647 |
+| 0,05 | 93,80% | 0,1204 |
+| 0,10 | 93,75% | 0,1165 |
+
+Ở ε = 0,01, Macro-F1 giảm 0,4850 và F1 bằng 0 ở các lớp Analysis, Fuzzers, Reconnaissance, Shellcode và Worms. Lớp Benign chiếm 93,43% tập validation. [Kết quả theo lớp](outputs/tables/unsw_shap_guided_robustness_per_class.csv)
+
+## Kết quả đánh giá chéo với model Phong
+
+Notebook 10 dùng LightGBM Optuna của Phong (`unsw_lgbm_optuna_phong.joblib`, SHA-256 bắt đầu bằng `fb64a47f`) và bộ tiền xử lý UNSW. Điểm Attack bằng 1 trừ xác suất lớp Benign, với ngưỡng phân loại 0,5 cho cả hai bộ dữ liệu.
+
+| Tập đánh giá | Số mẫu | Tỷ lệ Attack | Accuracy | Precision | Recall | F1 | AP |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| BoT-IoT | 1.568.212 | 98,31% | 19,58% | 99,10% | 18,37% | 30,99% | 98,50% |
+| ToN-IoT | 7.508.008 | 61,48% | 68,52% | 91,01% | 54,15% | 67,90% | 84,54% |
+
+- **BoT-IoT:** Phát hiện 283.168 mẫu tấn công và bỏ sót 1.258.512 mẫu. AP cao hơn tỷ lệ Attack 0,19 điểm phần trăm.
+- **ToN-IoT:** Phát hiện 2.499.643 mẫu tấn công và bỏ sót 2.116.286 mẫu. AP cao hơn tỷ lệ Attack 23,06 điểm phần trăm. [Ma trận nhầm lẫn ToN-IoT](outputs/tables/unsw_to_toniot_confusion_matrix.csv)
 
 ## Các điểm cần phối hợp A (chưa gửi tin nhắn thay người dùng)
 
 1. Chạy cùng hash/version và clean validation để chốt một bộ artifact chung. Không train lại chỉ để khớp số.
-2. Robustness: phương pháp hiện tại thử +/- epsilon theo từng feature, chưa phải gradient FGSM. Chốt tên/phạm vi tuyên bố hoặc thống nhất triển khai bổ sung.
+2. Robustness: khi tích hợp báo cáo, dùng tên SHAP-guided perturbation và nêu rõ phạm vi kết quả trên UNSW validation.
 3. DP: dùng baseline LR thường cùng thiết lập và ngưỡng, ghi rõ DP cho bước nào; không suy ra toàn pipeline là DP. Tách môi trường DP khỏi môi trường model.
-4. Feature selection BoT-IoT: A xác nhận có cần B chạy RF+SHAP riêng hay kiểm tra top-K UNSW trên BoT-IoT; hai câu hỏi khác nhau. Kế hoạch hiện yêu cầu kiểm tra tính ổn định giữa dataset.
-5. Khi tích hợp: B phụ trách giải thích/drift, hỗ trợ review privacy; báo cáo B viết Data+Model+robustness theo phân công. Chưa bắt đầu giai đoạn này khi chưa được người dùng xác nhận.
+4. Khi tích hợp: B phụ trách giải thích/drift, hỗ trợ review privacy; báo cáo B viết Data+Model+robustness theo phân công. Chưa bắt đầu giai đoạn này khi chưa được người dùng xác nhận.
 
 ## Thứ tự tiếp theo cần người dùng xác nhận
 
-1. Chốt hậu kiểm batch 1 của drift (cùng giai đoạn hiện tại).
-2. Xác nhận chuyển sang bù đầu mục feature selection BoT-IoT còn thiếu.
-3. Review phối hợp A, sau đó xin xác nhận bước tích hợp/báo cáo.
-4. Cross-dataset là tùy chọn, xác nhận riêng trước khi triển khai.
+1. Hậu kiểm batch 1 đã chốt.
+2. Review phối hợp A, sau đó xin xác nhận bước tích hợp/báo cáo.
 
 Không tự chạy pipeline, cài thư viện, git commit/push hoặc nhắn A. Mỗi bước chạy thí nghiệm sẽ do người dùng thực hiện.
