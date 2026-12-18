@@ -14,9 +14,9 @@ Cập nhật theo file/output hiện có; không thay thế xác nhận tái ch�
 | Alert LR | 07, config/model/bảng val và test | Có kết quả; OR chưa cho thấy lợi ích phát hiện bổ sung |
 | Drift KS + SHAP | 09, 09b, output chính và confirmation | Có kết quả mô phỏng, đã ghi giới hạn; đã hậu kiểm batch 1, giữ nguyên ngưỡng |
 | Review robustness của A | [Notebook 06](notebooks/06_adversarial_fgsm.ipynb) và [bảng tổng hợp](outputs/tables/unsw_shap_guided_robustness_overall.csv) | Đã chạy lại với model Phong và đối chiếu kết quả validation |
-| Review DP của A | 08 và trao đổi review | Cần A phối hợp: baseline LR cùng cấu hình/ngưỡng, phạm vi DP, môi trường tái lập |
+| Review DP của A | 08 và [bảng DP](outputs/tables/unsw_dp_lr_utility.csv) | Đã có baseline LR thường cùng cấu hình và ngưỡng 0,5. Còn cần A xác nhận phạm vi DP (chỉ bước huấn luyện LR 5 đặc trưng), môi trường tái lập và chạy nhiều hạt giống |
 | Cross-dataset UNSW → BoT-IoT và ToN-IoT | [Notebook 10](notebooks/10_cross_dataset_eval.ipynb) và [bảng tổng hợp](outputs/tables/unsw_cross_dataset_binary_comparison.csv) | Đã chạy lại từ đầu với model Phong và đối chiếu kết quả |
-| Tích hợp và báo cáo | README còn thiếu bảng tổng kết | Chưa hoàn tất; chờ xác nhận chuyển giai đoạn |
+| Tích hợp và báo cáo | README đã có bảng tổng hợp (trừ dòng LightGBM 48 đặc trưng chưa chạy); báo cáo role B ở `bao-cao-role-b/main.pdf` | Báo cáo role B đã biên dịch. Chưa xong: chạy lại pipeline end-to-end và thống nhất một file model với A; chờ xác nhận chuyển giai đoạn |
 
 ## Giai đoạn đang chốt: Drift
 
@@ -72,7 +72,7 @@ Notebook 10 dùng LightGBM Optuna của Phong (`unsw_lgbm_optuna_phong.joblib`, 
 
 1. Chạy cùng hash/version và clean validation để chốt một bộ artifact chung. Không train lại chỉ để khớp số.
 2. Robustness: khi tích hợp báo cáo, dùng tên SHAP-guided perturbation và nêu rõ phạm vi kết quả trên UNSW validation.
-3. DP: dùng baseline LR thường cùng thiết lập và ngưỡng, ghi rõ DP cho bước nào; không suy ra toàn pipeline là DP. Tách môi trường DP khỏi môi trường model.
+3. DP: baseline LR thường cùng thiết lập và ngưỡng đã có trong 08; còn cần ghi rõ DP cho bước nào; không suy ra toàn pipeline là DP. Tách môi trường DP khỏi môi trường model.
 4. Khi tích hợp: B phụ trách giải thích/drift, hỗ trợ review privacy; báo cáo B viết Data+Model+robustness theo phân công. Chưa bắt đầu giai đoạn này khi chưa được người dùng xác nhận.
 
 ## Thứ tự tiếp theo cần người dùng xác nhận
