@@ -116,24 +116,24 @@ Chọn **K = 20** theo Macro-F1 trung bình cao nhất trong bốn cấu hình. 
 
 ### Robustness trên UNSW validation
 
-[Notebook 06](notebooks/06_adversarial_fgsm.ipynb) đánh giá SHAP-guided perturbation trên 120.070 mẫu validation với LightGBM Optuna của Phong (SHA-256 bắt đầu bằng `fb64a47f`). [Kết quả tổng hợp](outputs/tables/unsw_shap_guided_robustness_overall.csv)
+[Notebook 06](notebooks/06_adversarial_fgsm.ipynb) đánh giá SHAP-guided perturbation trên 120.070 mẫu validation với LightGBM Optuna của notebook 04b (SHA-256 bắt đầu bằng `ce5f6e2b`). [Kết quả tổng hợp](outputs/tables/unsw_shap_guided_robustness_overall.csv)
 
 | ε | Accuracy | Macro-F1 |
 |---:|---:|---:|
-| 0 (dữ liệu sạch) | 98,21% | 0,6497 |
-| 0,01 | 93,98% | 0,1647 |
-| 0,05 | 93,80% | 0,1204 |
-| 0,10 | 93,75% | 0,1165 |
+| 0 (dữ liệu sạch) | 98,21% | 0,6554 |
+| 0,01 | 93,79% | 0,1213 |
+| 0,05 | 93,77% | 0,1175 |
+| 0,10 | 93,77% | 0,1162 |
 
 ### Đánh giá nhị phân UNSW → BoT-IoT và ToN-IoT
 
-[Notebook 10](notebooks/10_cross_dataset_eval.ipynb) dùng cùng model Phong, bộ tiền xử lý UNSW và ngưỡng Attack 0,5. Precision, Recall và F1 trong bảng được tính cho lớp Attack. AP là Average Precision. [Bảng tổng hợp](outputs/tables/unsw_cross_dataset_binary_comparison.csv) · [Ma trận nhầm lẫn ToN-IoT](outputs/tables/unsw_to_toniot_confusion_matrix.csv)
+[Notebook 10](notebooks/10_cross_dataset_eval.ipynb) dùng model 04b (SHA-256 bắt đầu bằng `ce5f6e2b`), bộ tiền xử lý UNSW và ngưỡng Attack 0,5. Precision, Recall và F1 trong bảng được tính cho lớp Attack. AP là Average Precision. [Bảng tổng hợp](outputs/tables/unsw_cross_dataset_binary_comparison.csv) · [Ma trận nhầm lẫn ToN-IoT](outputs/tables/unsw_to_toniot_confusion_matrix.csv)
 
 | Tập đánh giá | Số mẫu | Accuracy | Precision | Recall | F1 | AP |
 |---|---:|---:|---:|---:|---:|---:|
 | UNSW test | 120.071 | 100,00% | 99,99% | 100,00% | 99,99% | 100,00% |
-| BoT-IoT | 1.568.212 | 19,58% | 99,10% | 18,37% | 30,99% | 98,50% |
-| ToN-IoT | 7.508.008 | 68,52% | 91,01% | 54,15% | 67,90% | 84,54% |
+| BoT-IoT | 1.568.212 | 16,28% | 98,89% | 15,01% | 26,06% | 98,39% |
+| ToN-IoT | 7.508.008 | 47,18% | 84,01% | 17,40% | 28,82% | 80,33% |
 
 ### Tổng hợp mô hình chính (UNSW-NB15, một hạt giống)
 
